@@ -1073,3 +1073,126 @@ a { color:var(--black); text-decoration:none; }
   .public-site .menu-btn i { transition:none; }
   .public-site .feature-card,.public-site .subject-card,.public-site .tier-card,.public-site .step-card { transition:none; }
 }
+
+
+/* Unified Sean School design system: landing, authentication and learning workspace. */
+:root{--navy:#4B3028;--yellow:#F28E76;--white:#FFF8F1;--black:#35231D;--cream:#FFF8F1;--muted:#80685D;--line:#E9D9CE;--surface:#FFF0E7;--teal:#8CCFC1;--lilac:#C6B7E8;--peach:#FFC7A8;--ease:cubic-bezier(.2,.75,.25,1)}
+body,button,input,select,textarea,.app-layout,.auth-wrap,.modal,.toast{font-family:"Nunito",sans-serif!important;color:var(--black)}
+h1,h2,h3,h4,.brand,.stat-value,.step-number,.auth-card h2,.app-header h2,.welcome h1{font-family:"Baloo 2","Nunito",sans-serif!important;letter-spacing:-.025em}
+button,input,select,textarea{font-size:14px}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid rgba(140,207,193,.8);outline-offset:3px}
+.btn,.btn-primary,.btn-blue,.btn-soft,.btn-outline,.text-button{border-radius:13px;box-shadow:none;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.btn-primary,.btn-blue,.btn-soft{background:#F28E76;border-color:#F28E76;color:#4B3028}
+.btn-outline{background:#FFFCF8;border-color:#DCC9BE;color:#4B3028}
+.btn:hover{transform:translateY(-1px);box-shadow:none}
+.text-button{background:transparent;color:#8C5143;padding:4px 0}
+.auth-wrap{grid-template-columns:minmax(300px,.82fr) minmax(0,1.18fr);background:#FFF8F1}
+.auth-side{position:relative;min-height:100vh;padding:clamp(28px,5vw,68px);border:0;background:linear-gradient(155deg,#E2F2EC 0%,#F1EAF8 55%,#FFE9DE 100%);color:#4B3028}
+.auth-side .brand,.auth-side .brand span{color:#4B3028!important}
+.auth-side .brand-mark{background:#F28E76!important;color:#4B3028!important;border:0;box-shadow:4px 4px 0 #8CCFC1}
+.auth-side .eyebrow,.auth-side h1,.auth-side p,.auth-side small{color:#4B3028}
+.auth-side h1{max-width:500px;font-size:clamp(40px,4.5vw,62px);line-height:1.02}
+.auth-side p{max-width:450px;font-size:16px;line-height:1.75;color:#70574C}
+.auth-panel{min-width:0;padding:clamp(22px,5vw,64px);background:#FFF8F1}
+.auth-card{width:min(480px,100%);margin:auto;padding:clamp(22px,3vw,38px);border:1px solid #EADBD0;border-radius:24px;background:#FFFCF8;box-shadow:0 18px 50px rgba(75,48,40,.08)}
+.auth-card h2{margin:14px 0 6px;font-size:clamp(30px,3vw,38px);line-height:1.08;color:#4B3028}
+.auth-intro{margin:0 0 22px;color:#80685D;font-size:14px;line-height:1.65}
+.auth-eyebrow{color:#A36554;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase}
+.back-home{display:inline-flex;align-items:center;gap:10px;min-height:42px;padding:9px 13px;border:1px solid #E5D4C9;border-radius:12px;background:#FFF8F1;color:#4B3028;font:800 13px "Nunito",sans-serif;cursor:pointer;transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.back-home span{display:grid;place-items:center;width:22px;height:22px;border-radius:7px;background:#E4F1EB;color:#4B3028;font-size:16px}
+.back-home:hover{background:#F4EAE2;border-color:#CDB5A7;transform:translateX(-2px)}
+.auth-submit{width:100%;margin-top:8px;min-height:50px}
+.auth-switch{margin:22px 0 0;text-align:center;color:#80685D;font-size:13px}
+.role-tabs{padding:5px;border:1px solid #EADBD0;border-radius:14px;background:#F7EEE7}
+.role-tab{border-radius:10px;color:#4B3028}
+.role-tab.active{background:#F28E76;border:0}
+.field{margin-bottom:17px}
+.field label{color:#4B3028;font-size:13px}
+.field input,.field select,.field textarea{min-height:46px;padding:12px 14px;border:1px solid #DDC9BD;border-radius:12px;background:#FFFEFC;color:#4B3028;box-shadow:none}
+.field input:focus,.field select:focus,.field textarea:focus{border-color:#9CCFC0;box-shadow:0 0 0 3px rgba(140,207,193,.2)}
+.subject-option{border:1px solid #EADBD0;border-radius:11px;background:#FFF9F4}
+.subject-option input[type=checkbox]:checked{background:#F28E76}
+.subject-option:focus-within{outline-color:#8CCFC1}
+.demo-box{border:1px solid #E7D7CC;border-radius:13px;background:#F4EEE7;color:#4B3028}
+.app-layout{background:#FFF8F1;grid-template-columns:248px minmax(0,1fr)}
+.sidebar{background:#FFFCF8;border-right:1px solid #EADBD0;padding:22px 16px}
+.sidebar .brand{margin:4px 8px 30px;color:#4B3028}
+.sidebar .brand-mark{border:0;border-radius:13px;background:#F28E76;color:#4B3028;box-shadow:3px 3px 0 #8CCFC1}
+.side-nav{gap:7px}
+.side-link{min-height:46px;border:0;border-radius:12px;background:transparent;color:#6F554A;padding:11px 13px}
+.side-link.active{border:0;background:#F5E9E1;color:#4B3028;box-shadow:inset 3px 0 0 #F28E76}
+.side-link.active .nav-icon{stroke:#4B3028}
+.main{min-width:0;background:#FFF8F1}
+.app-header{min-height:74px;height:auto;padding:12px clamp(16px,3vw,36px);background:rgba(255,248,241,.96);border-bottom:1px solid #EADBD0}
+.app-header h2{font-size:25px;color:#4B3028}
+.header-actions{flex-wrap:wrap;justify-content:flex-end}
+.content{width:100%;max-width:1440px;padding:clamp(18px,2.6vw,36px)}
+.welcome{align-items:center;gap:20px;margin-bottom:26px}
+.welcome h1{font-size:clamp(30px,3vw,40px);line-height:1.08;color:#4B3028}
+.welcome p{margin-top:7px;color:#80685D;line-height:1.6}
+.stat-grid{gap:16px}
+.stat-card,.panel,.lesson-card,.faq-item,.profile-summary,.assignment-card,.upcoming-class{min-width:0;border:1px solid #EADBD0;border-radius:18px;background:#FFFCF8;box-shadow:0 5px 18px rgba(75,48,40,.045)}
+.stat-card{padding:19px}
+.stat-label{color:#8A6C5F;letter-spacing:.04em}
+.stat-value{color:#4B3028;font-size:30px}
+.stat-foot{color:#8A6C5F;line-height:1.5}
+.dashboard-grid{gap:20px;margin-top:20px;align-items:start}
+.panel{padding:clamp(17px,2vw,25px)}
+.panel-head{gap:12px;align-items:center;margin-bottom:18px}
+.panel-head h3{color:#4B3028;font-size:22px}
+.panel p,.lesson-info small,.subject-progress-meta{color:#80685D;line-height:1.6}
+.lesson-row{min-width:0;gap:14px;padding:15px 0;border-bottom:1px solid #EFE3DA}
+.lesson-thumb{width:76px;height:58px;flex-basis:76px;border:0;border-radius:12px;background:#F1E7DE}
+.lesson-info{min-width:0;overflow-wrap:anywhere}
+.lesson-info strong{color:#4B3028;line-height:1.35}
+.lesson-grid{gap:20px}
+.lesson-card{overflow:hidden}
+.lesson-card-art{height:166px;border:0;background:#F0E8E1}
+.lesson-card-body{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:19px}
+.lesson-card-body h3{margin:2px 0;color:#4B3028;font-size:22px;line-height:1.2}
+.lesson-card-body p{margin:0 0 8px;color:#80685D;line-height:1.65}
+.lesson-card-body .btn{width:100%;margin-top:auto}
+.chip,.status{border:0;background:#E8F2ED;color:#365E50;padding:6px 10px}
+.progress-panel{padding:22px}
+.subject-progress-list{gap:16px}
+.subject-progress-item{padding-bottom:15px;border-bottom:1px solid #EFE3DA}
+.subject-progress-track{background:#F0E5DC}
+.subject-progress-track span{background:#78B9A8}
+.teacher-match-row{border:1px solid #EFE3DA;border-radius:12px;background:#FFFEFC;padding:12px}
+.teacher-match-status.is-assigned{background:#E7F3EC;color:#365E50}
+.teacher-match-status.is-pending{background:#F8EFE3;color:#805D37}
+.table-wrap{max-width:100%;border:1px solid #EADBD0;border-radius:16px;background:#FFFCF8}
+.table{border-collapse:separate;border-spacing:0}
+.table th{background:#F5ECE5;color:#4B3028}
+.table td,.table th{padding:13px 14px;border-color:#EFE3DA;vertical-align:middle}
+.modal-backdrop,.sidebar-backdrop{background:rgba(53,35,29,.48)}
+.modal{border:1px solid #EADBD0;border-radius:20px;background:#FFFCF8;box-shadow:0 24px 70px rgba(53,35,29,.2)}
+.modal-head{border-color:#EFE3DA}
+.modal-head h2{color:#4B3028;font-size:25px}
+.modal-close{border:1px solid #EADBD0;background:#F7EEE7;color:#4B3028}
+.custom-select-trigger,.custom-select-popup,.custom-select-option{font-family:"Nunito",sans-serif!important}
+.toast{border-radius:12px;background:#4B3028;color:#FFF8F1}
+.footer-grid{grid-template-columns:minmax(230px,1.6fr) repeat(3,minmax(130px,1fr));gap:clamp(22px,4vw,52px)}
+.footer-grid>div{min-width:0}
+.footer-grid h4{margin:0 0 16px;color:#F7C7B5;font:800 16px "Baloo 2",sans-serif}
+.footer-grid a{width:max-content;max-width:100%;margin:11px 0;color:#FFF8F1;font-size:13px;line-height:1.5;overflow-wrap:anywhere}
+.footer-grid .footer-about p{max-width:310px;color:rgba(255,248,241,.78);font-size:14px;line-height:1.75}
+.footer-grid .footer-more{display:inline-flex;margin-top:8px;color:#F6C2AF;font-weight:900}
+.footer-bottom{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-top:38px;padding-top:20px;border-top:1px solid rgba(255,248,241,.2);color:rgba(255,248,241,.7);font-size:12px}
+.footer-bottom>div{display:flex;flex-wrap:wrap;gap:18px}
+.footer-bottom a{color:rgba(255,248,241,.85)}
+.public-site .hero-kicker,.public-site .trust-stars,.public-site .visual-spark{display:none!important}
+.public-site .hero h1 span{text-decoration:none;border:0}
+.public-site .hero-trust{gap:0}
+@media(max-width:980px){.app-layout{grid-template-columns:1fr}.sidebar{background:#FFFCF8}.content{padding:22px}.student-work-grid{grid-template-columns:1fr!important}}
+@media(max-width:700px){
+ .auth-wrap{display:block;min-height:100vh}.auth-side{display:none}.auth-panel{display:block;min-height:100vh;padding:22px 16px 36px}.auth-card{margin:12px auto;padding:23px 19px;border-radius:20px}.auth-card h2{font-size:31px}.auth-switch{line-height:1.7}
+ .app-header{padding:11px 14px;gap:10px}.app-header h2{font-size:21px}.header-actions{gap:7px}.content{padding:18px 14px 30px}
+ .welcome{align-items:stretch;gap:14px;margin-bottom:18px}.welcome h1{font-size:30px}.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.stat-card{padding:14px}.stat-value{font-size:25px}
+ .dashboard-grid{grid-template-columns:minmax(0,1fr);gap:14px;margin-top:14px}.panel{padding:16px;border-radius:16px}.panel-head{align-items:flex-start}.panel-head h3{font-size:20px}
+ .lesson-row{align-items:flex-start;flex-wrap:wrap;gap:10px}.lesson-thumb{width:62px;height:52px;flex-basis:62px}.lesson-info{flex:1 1 calc(100% - 80px)}.lesson-row>.btn{margin-left:72px}
+ .lesson-grid{grid-template-columns:1fr;gap:14px}.lesson-card-art{height:190px}.footer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:25px 18px}.footer-grid>div:first-child{grid-column:1/-1}
+ .footer-bottom{align-items:flex-start;flex-direction:column;gap:10px}
+}
+@media(max-width:380px){.content{padding:16px 12px 26px}.stat-grid{gap:8px}.stat-card{padding:12px}.stat-label{font-size:10px}.footer-grid{grid-template-columns:1fr}.footer-grid>div:first-child{grid-column:auto}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
