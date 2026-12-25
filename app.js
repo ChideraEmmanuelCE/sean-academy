@@ -156,17 +156,37 @@ function characterIllustration(kind="learner"){
   return `<svg class="character-illustration" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="47" fill="var(--yellow)" opacity=".38"/><ellipse cx="39" cy="92" rx="27" ry="4" fill="var(--navy)" opacity=".16"/><path d="M11 91c2-20 12-30 28-30s26 10 28 30" fill="var(--navy)" stroke="var(--navy)" stroke-width="2"/><path d="M29 59v10l10 8 10-8V59" fill="var(--white)" stroke="var(--navy)" stroke-width="2"/><circle cx="23" cy="43" r="5" fill="var(--yellow)" stroke="var(--navy)" stroke-width="2"/><circle cx="55" cy="43" r="5" fill="var(--yellow)" stroke="var(--navy)" stroke-width="2"/><ellipse cx="39" cy="42" rx="16" ry="20" fill="var(--yellow)" stroke="var(--navy)" stroke-width="2.5"/>${person.hair}<circle cx="33" cy="44" r="1.8" fill="var(--black)"/><circle cx="45" cy="44" r="1.8" fill="var(--black)"/><path d="M34 51c3 3 7 3 10 0" fill="none" stroke="var(--black)" stroke-width="1.7" stroke-linecap="round"/>${glasses}${person.prop}</svg>`;
 }
 
+const SCHOOL_THEMES={
+  sunshine:{navy:"#173B63",yellow:"#FFD84D"},ocean:{navy:"#155E9A",yellow:"#79D7F2"},
+  forest:{navy:"#236247",yellow:"#A8E6A3"},grape:{navy:"#6844A5",yellow:"#D9C6FF"},
+  coral:{navy:"#B84F43",yellow:"#FFC2A8"},pink:{navy:"#A63D78",yellow:"#FFC1DE"},
+  mango:{navy:"#A85B17",yellow:"#FFD08A"},teal:{navy:"#0B6B68",yellow:"#9BE7DC"},
+  berry:{navy:"#843A57",yellow:"#F2B6C8"},sky:{navy:"#2856A3",yellow:"#B8D8FF"}
+};
+function applyTheme(name){
+  const selected=SCHOOL_THEMES[name]?name:"sunshine",theme=SCHOOL_THEMES[selected];
+  document.documentElement.dataset.theme=selected;
+  document.documentElement.style.setProperty("--navy",theme.navy);
+  document.documentElement.style.setProperty("--yellow",theme.yellow);
+  try{store.set("sean_school_theme",selected)}catch{}
+  document.querySelectorAll("[data-theme-choice]").forEach(button=>{
+    const active=button.dataset.themeChoice===selected;
+    button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
+  });
+}
+applyTheme(store.get("sean_school_theme","sunshine"));
+
 function landing() {
   landingObserver?.disconnect();
   app.innerHTML = `
   <div class="shell">
     <header class="topbar"><div class="topbar-inner">
       <a class="brand" href="#"><span class="brand-mark">S</span><span>Sean Online School</span></a>
-      <nav class="nav-links" id="navLinks"><a href="#about">About</a><a href="#subjects">Subjects</a><a href="#how">How It Works</a><a href="#faq">Contact</a><button class="btn btn-outline" data-action="login">Sign In</button><button class="btn btn-primary" data-action="register">Get Started</button></nav>
+      <nav class="nav-links" id="navLinks"><a href="#about">About</a><a href="#subjects">Subjects</a><a href="#how">How It Works</a><a href="#faq">Contact</a><div class="theme-menu" aria-label="Choose a colour theme"><strong>Select your theme</strong><div class="theme-swatches"><button type="button" class="theme-swatch" data-theme-choice="sunshine" aria-label="Sunshine yellow theme" title="Sunshine" style="--swatch:#FFD84D"></button><button type="button" class="theme-swatch" data-theme-choice="ocean" aria-label="Ocean blue theme" title="Ocean" style="--swatch:#79D7F2"></button><button type="button" class="theme-swatch" data-theme-choice="forest" aria-label="Forest green theme" title="Forest" style="--swatch:#A8E6A3"></button><button type="button" class="theme-swatch" data-theme-choice="grape" aria-label="Grape purple theme" title="Grape" style="--swatch:#D9C6FF"></button><button type="button" class="theme-swatch" data-theme-choice="coral" aria-label="Coral theme" title="Coral" style="--swatch:#FFC2A8"></button><button type="button" class="theme-swatch" data-theme-choice="pink" aria-label="Pink theme" title="Pink" style="--swatch:#FFC1DE"></button><button type="button" class="theme-swatch" data-theme-choice="mango" aria-label="Mango orange theme" title="Mango" style="--swatch:#FFD08A"></button><button type="button" class="theme-swatch" data-theme-choice="teal" aria-label="Teal theme" title="Teal" style="--swatch:#9BE7DC"></button><button type="button" class="theme-swatch" data-theme-choice="berry" aria-label="Berry theme" title="Berry" style="--swatch:#F2B6C8"></button><button type="button" class="theme-swatch" data-theme-choice="sky" aria-label="Sky blue theme" title="Sky" style="--swatch:#B8D8FF"></button></div></div><button class="btn btn-outline" data-action="login">Sign In</button><button class="btn btn-primary" data-action="register">Get Started</button></nav>
       <button class="menu-btn" data-action="menu" aria-label="Open navigation" aria-expanded="false"><span class="burger-icon"><i></i><i></i><i></i></span></button>
     </div></header>
     <section class="hero"><div class="container hero-inner">
-      <div><div class="eyebrow">Learning made joyful</div><h1>Discover the <span>joy of learning.</span></h1><p>Explore Mathematics and English Language through engaging lessons, interactive quizzes, and supportive teachers.</p><div class="enrollment-price"><span>Student enrollment · one time</span><strong>₦5,000</strong></div><div class="hero-actions"><button class="btn btn-primary" data-action="register">Get Started →</button><a class="btn btn-outline" href="#subjects">Explore courses</a></div></div>
+      <div><h1>Discover the <span>joy of learning.</span></h1><p>Explore five core subjects through engaging lessons, interactive quizzes, and supportive teachers.</p><div class="enrollment-price"><span>Student enrollment · one time</span><strong>₦5,000</strong></div><div class="hero-actions"><button class="btn btn-primary" data-action="register">Get Started →</button><a class="btn btn-outline" href="#subjects">Explore courses</a></div></div>
       <div class="hero-art"><div class="orbit"></div><div class="hero-card main"><div class="lesson-art">Δ × 8</div><h3 style="margin:14px 0 4px">Place Value Adventure</h3><small>Mathematics · Junior</small><div class="mini-progress"><span style="width:72%"></span></div></div><div class="hero-card tip"><strong>Today's takeaway</strong><p>Every digit has a place—and a purpose.</p></div></div>
     </div></section>
     <section class="section" id="about"><div class="container"><div class="section-head"><div class="eyebrow">Why Sean School</div><h2>Learning that grows with every child</h2><p>A supportive online and offline experience built for curious young minds.</p></div><div class="feature-grid">
@@ -174,6 +194,9 @@ function landing() {
     <section class="section alt" id="subjects"><div class="container"><div class="section-head"><div class="eyebrow">Our subjects</div><h2>Build strong foundations</h2></div><div class="subject-grid">
       <article class="subject-card math"><div class="character-icon">${characterIllustration("mathematics")}</div><h3>Mathematics</h3><p>From number sense to algebra, geometry and quantitative reasoning.</p><a href="#how" class="text-button">Explore maths →</a></article>
       <article class="subject-card english"><div class="character-icon">${characterIllustration("reading")}</div><h3>English Language</h3><p>Grammar, reading, vocabulary and confident composition skills.</p><a href="#how" class="text-button">Explore English →</a></article>
+      <article class="subject-card"><div class="character-icon">${characterIllustration("video")}</div><h3>Basic Science</h3><p>Discover living things, matter, energy and the world around us through practical science.</p><a href="#how" class="text-button">Explore science →</a></article>
+      <article class="subject-card"><div class="character-icon">${characterIllustration("progress")}</div><h3>Computer Studies</h3><p>Build digital confidence with computer fundamentals, safe technology use and problem-solving.</p><a href="#how" class="text-button">Explore computing →</a></article>
+      <article class="subject-card"><div class="character-icon">${characterIllustration("teacher")}</div><h3>Social Studies</h3><p>Understand communities, culture, citizenship and how people live and work together.</p><a href="#how" class="text-button">Explore social studies →</a></article>
       <article class="subject-card"><div class="character-icon">${characterIllustration("tiers")}</div><h3>Three learning tiers</h3><p>Purpose-built experiences for ages 5–8, 9–12 and 13–16.</p><a href="#how" class="text-button">View age groups →</a></article>
     </div></div></section>
     <section class="section" id="how"><div class="container"><div class="section-head"><div class="eyebrow">How learning works</div><h2>A simple path to progress</h2></div><div class="steps-grid">
@@ -199,6 +222,25 @@ function landing() {
       });
   }
 }
+
+let pageMotionObserver,appMotionMutationObserver;
+function initAppMotion(){
+  if(!("IntersectionObserver" in window)||window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  pageMotionObserver=new IntersectionObserver(entries=>entries.forEach(entry=>{
+    if(entry.isIntersecting){entry.target.classList.add("is-motion-visible");pageMotionObserver.unobserve(entry.target)}
+  }),{threshold:.08,rootMargin:"0px 0px -18px 0px"});
+  const selector=".panel,.stat-card,.lesson-card,.welcome,.auth-card,.profile-summary,.assignment-card,.upcoming-class,.subject-progress-item,.teacher-match-row";
+  const observe=node=>{
+    if(!(node instanceof Element))return;
+    const add=el=>{if(!el.classList.contains("reveal-on-scroll")&&!el.classList.contains("motion-reveal")){el.classList.add("motion-reveal");pageMotionObserver.observe(el)}};
+    if(node.matches(selector))add(node);
+    node.querySelectorAll?.(selector).forEach(add);
+  };
+  observe(app);
+  appMotionMutationObserver=new MutationObserver(records=>records.forEach(record=>record.addedNodes.forEach(observe)));
+  appMotionMutationObserver.observe(app,{childList:true,subtree:true});
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initAppMotion,{once:true});else initAppMotion();
 
 function feature(illustration,title,text){ return `<article class="feature-card"><div class="character-icon">${characterIllustration(illustration)}</div><h3>${title}</h3><p>${text}</p></article>`; }
 
@@ -296,7 +338,8 @@ function auth(mode="register") {
 }
 
 function subjectChoiceField(legend,hint){
-  return `<fieldset class="field subject-choice"><legend>${legend}</legend><p class="subject-choice-help">${hint}</p><label class="subject-option"><input type="checkbox" name="subjects" value="Mathematics"><span>Mathematics</span></label><label class="subject-option"><input type="checkbox" name="subjects" value="English Language"><span>English Language</span></label></fieldset>`;
+  const subjects=["Mathematics","English Language","Basic Science","Computer Studies","Social Studies"];
+  return `<fieldset class="field subject-choice"><legend>${legend}</legend><p class="subject-choice-help">${hint}</p>${subjects.map(subject=>`<label class="subject-option"><input type="checkbox" name="subjects" value="${subject}"><span>${subject}</span></label>`).join("")}</fieldset>`;
 }
 
 function renderAuthFields(role,mode){
@@ -1218,6 +1261,8 @@ async function initializeApp(){
 }
 
 document.addEventListener("click",e=>{
+  const themeChoice=e.target.closest("[data-theme-choice]");
+  if(themeChoice){applyTheme(themeChoice.dataset.themeChoice);toast("Theme updated");}
   const action=e.target.closest("[data-action]")?.dataset.action;
   if(e.target.closest(".nav-links a")){
     const nav=$("#navLinks");
