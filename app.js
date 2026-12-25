@@ -1343,7 +1343,7 @@ document.addEventListener("keydown",e=>{
 });
 
 if("serviceWorker" in navigator && location.protocol!=="file:"){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261225-cache-repair-1").catch(()=>{}));
 }
 
 initializeApp();
