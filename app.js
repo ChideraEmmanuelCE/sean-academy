@@ -1347,6 +1347,17 @@ enhanceCustomSelects(document);
 
 function handleRoute(){
   const hash=location.hash;
+  const path=location.pathname.replace(/\\/+$/,"");
+  if(path==="/teacher"){
+    if(state.user?.role==="Teacher") teacher("overview");
+    else auth("login","Teacher");
+    return;
+  }
+  if(path==="/admin"){
+    if(state.user?.role==="Operations") operations("teachers");
+    else auth("login","Operations");
+    return;
+  }
   if(new URLSearchParams(location.search).get("payment_callback")==="1"){
     paymentCallback();
     return;
