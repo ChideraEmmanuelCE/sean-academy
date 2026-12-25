@@ -1,0 +1,2 @@
+const c=require("../_lib/core");
+module.exports=async function(req,res){try{if(!c.method(req,"GET"))return;const auth=await c.getUser(req,res);if(!auth)return c.fail(res,401,"No active session.");const profile=await c.one("profiles","id=eq."+auth.user.id+"&select=*");if(!profile||!profile.is_active)return c.fail(res,403,"This account is not active.");return c.send(res,200,{role:profile.role==="operations"?"Operations":profile.role==="teacher"?"Teacher":"Student",profile:c.publicProfile(profile)});}catch(e){return c.fail(res,500,e.message||"Could not restore session.");}};
