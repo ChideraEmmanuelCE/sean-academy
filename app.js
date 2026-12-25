@@ -530,7 +530,7 @@ function appShell(role, page, content){
     : role==="Operations"
       ? [{id:"teachers",label:"Teacher approvals",icon:"home"},{id:"assignments",label:"Teacher assignments",icon:"class"},{id:"wallets",label:"Teacher wallets",icon:"chart"}]
       : [{id:"dashboard",label:"Home",icon:"home"},{id:"curriculum",label:"My Lessons",icon:"book"},{id:"assignments",label:"Assignments",icon:"tasks"},{id:"grades",label:"Grades",icon:"chart"},{id:"messages",label:"Ask a Teacher",icon:"chat"},{id:"profile",label:"My Profile",icon:"settings"}];
-  const pageTitle=role==="Teacher"?"Teacher Portal":role==="Operations"?"School Operations":"Student Dashboard";
+  const pageTitle=role==="Teacher"?(page==="wallet"?"Teacher Wallet":"Teacher Portal"):role==="Operations"?(page==="wallets"?"Teacher Wallets":"School Operations"):"Student Dashboard";
   const notifications=(role==="Teacher"?state.teacherData?.notifications:state.studentData?.notifications)||[];
   const unreadNotifications=notifications.filter(item=>!item.read_at).length;
   app.innerHTML=`<div class="app-layout">
