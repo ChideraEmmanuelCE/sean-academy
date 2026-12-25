@@ -12,6 +12,7 @@ module.exports=async function(req,res){
       c.select("assignments","teacher_id=eq."+user.id+"&status=eq.active&select=*"),
       c.select("notifications","user_id=eq."+user.id+"&order=created_at.desc&limit=30&select=*"),
       c.select("teacher_wallet_transactions","teacher_id=eq."+user.id+"&order=created_at.desc&limit=50&select=*"),
+      c.one("teacher_wallets","teacher_id=eq."+user.id+"&select=*"),
       c.one("teacher_wallets","teacher_id=eq."+user.id+"&select=*")
     ]);
     const classIds=classes.map(x=>x.id), studentIds=[...new Set(links.map(x=>x.student_id))];
