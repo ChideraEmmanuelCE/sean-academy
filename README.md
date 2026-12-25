@@ -1,81 +1,71 @@
 # Sean Online School
 
-A responsive education platform with payment-verified student enrollment, teacher approval, automatic subject-based teacher assignment, and shared student/teacher learning workflows.
+Sean Online School is a mobile-first learning platform with student enrollment, teacher approval, class scheduling, lessons, assignments, attendance, grading and school operations.
 
-## Student enrollment and payment
+## Backend services
 
-Student enrollment costs **₦5,000 once**. The browser sends the registration to serverless endpoints, then redirects to Paystack's hosted checkout. The server verifies the Paystack transaction reference, successful status, exact amount (`500000` kobo), NGN currency, and payer email before activating enrollment. A redirect or browser message alone never grants lesson access.
+The Vercel Node.js API uses Supabase Auth and PostgREST through a server-only Supabase Secret Key. Browser code never receives that key. Sessions are stored in secure, HttpOnly cookies. Student enrollment is activated only after the server verifies the matching Paystack transaction.
 
-Student identity, enrollment, subject selections, and editable profiles are stored in Supabase. After payment verification, each selected subject is matched to an approved teacher with available subject and total capacity; if none is available, the assignment remains pending and is retried when teacher approval or availability changes. Students see only published classes, lessons, and assignments attached to their enrolled classes. Quiz answers are checked by the server, assignment submissions and grades are stored centrally, and questions and notifications are shared with the assigned teacher.
+### Required Vercel environment variables
 
-Teacher registration starts in a pending-approval state. Approved teachers can manage classes, publish lessons and assignments, reply to student questions, grade submissions, and record attendance. Lesson video links must be YouTube URLs; lesson cards show YouTube thumbnails, and students can watch the videos embedded in a lesson or open them directly on YouTube. Attendance and lesson notes can be queued locally while offline; queued entries remain on the device until the server confirms the idempotent sync operation. Role-protected Vercel endpoints derive student, teacher, and operator identities from the authenticated session. The service worker bypasses API caching.
+Set these for Production, Preview and Development:
 
-## Configure test mode
+| Variable | Purpose |
+| --- | --- |
+| `SUPABASE_URL` | Supabase project URL |
+| `SUPABASE_PUBLISHABLE_KEY` | Supabase publishable key (the legacy `SUPABASE_ANON_KEY` alias is also supported) |
+| `SUPABASE_SECRET_KEY` | Supabase server-only secret key; never expose or commit it |
+| `PAYSTACK_SECRET_KEY` | Paystack Test Secret Key beginning `sk_test_` |
+| `APP_BASE_URL` | Public site origin, e.g. `https://sean-online-school.vercel.app` |
 
-The frontend is served as static files and the existing `api/` routes run as Vercel Node.js functions. A static-only server can preview the UI but cannot run authentication, enrollment, or payment endpoints.
+Use Paystack Test Mode while validating this demo. The API intentionally rejects a Paystack live key until the payment flow has been tested and deliberately switched to live mode.
 
-### Configure external services
+## Database
 
-1. Create a Supabase project. For manual setup, run [`supabase/schema.sql`](./supabase/schema.sql) in **Supabase Dashboard → SQL Editor**. If using `deploy.ps1`, leave the project schema empty; the script applies this schema as a migration. The app enables RLS and revokes direct `anon`/`authenticated` table access; database operations go through the server using the service-role key.
-2. In **Supabase Dashboard → Project Settings → API**, copy the Project URL and anon/public key. Under **API Keys → Legacy API keys**, copy the `service_role` key. The server currently expects that JWT-style service-role key. Never put it in frontend code.
-3. In **Paystack Dashboard → Settings → API Keys & Webhooks**, switch to **Test Mode** and copy the **Test Secret Key** (starts with `sk_test_`). Do not use a live key; the enrollment backend rejects it.
-4. In **Vercel Dashboard → Project → Settings → Environment Variables**, set the following for the environments you will deploy:
+The Supabase project already contains the core account, student, teacher, subject, lesson, enrollment, payment, assignment, attendance, notification, question and audit tables. The incremental workflow migration is versioned at:
 
-   | Variable | Value |
-   | --- | --- |
-   | `SUPABASE_URL` | Supabase Project URL |
-   | `SUPABASE_ANON_KEY` | Supabase anon/public key |
-   | `SUPABASE_SERVICE_ROLE_KEY` | Supabase legacy `service_role` key (server-side only) |
-   | `PAYSTACK_SECRET_KEY` | Paystack **test** secret key (`sk_test_…`) |
-   | `APP_BASE_URL` | Production site origin, e.g. `https://your-project.vercel.app` (no path). Vercel previews use the platform-provided `VERCEL_URL` fallback. |
+`supabase/migrations/20261225_school_learning_workflows.sql`
 
-5. In Paystack **Test Mode → Settings → API Keys & Webhooks**, add `https://YOUR_DOMAIN/api/paystack/webhook` as the webhook URL. Webhook signatures are verified against the raw request body, and the server independently verifies every transaction before activating enrollment.
+It adds class enrollment, class assignments, submissions, grades, lesson progress, teacher replies, per-subject capacity and idempotency fields. Row Level Security is enabled on the new tables. Server API requests use the Supabase Secret Key; the key must remain server-side.
 
-### Build, test, and run
+## Implemented API routes
 
-Use Node.js 22 or newer. This project has no third-party npm runtime dependencies.
+- Authentication: `/api/auth/login`, `/api/auth/session`, `/api/auth/logout`, `/api/auth/profile`
+- Student: `/api/student/data`, `/api/student/actions`
+- Teacher: `/api/teacher/register`, `/api/teacher/data`, `/api/teacher/actions`
+- School operations: `/api/operations/data`, `/api/operations/actions`
+- Payments: `/api/paystack/initialize`, `/api/paystack/verify`
+- Health: `/api/health`
 
-```sh
-npm install
-npm run build
-npm test
-npx vercel dev
-```
+The one-time student enrollment fee is ₦5,000. The verification endpoint checks the Paystack transaction status, exact amount, NGN currency, payer email, enrollment reference and stored payment record before enabling the student account.
 
-`npm run build` checks JavaScript syntax, local imports, required API routes, browser-secret exposure, and that every schema table is covered by RLS. `npm test` exercises Paystack amount, currency, email, enrollment metadata, transaction ID, and test-key checks. These automated tests do not replace a live Supabase/Paystack test transaction.
+## School operations account
 
-For local development, link the project with Vercel and pull development variables to `.env.local` with `npx vercel env pull .env.local`; `.env.local` is ignored by git. `.env.example` contains placeholders only. Do not commit `.env` files, service-role keys, or Paystack secrets.
-
-### Deploy
-
-Import the repository in Vercel with the project root as the Root Directory. [`vercel.json`](./vercel.json) runs the build check, publishes the existing root frontend, and configures the API functions. Add the environment variables above, deploy, then set `APP_BASE_URL` to the assigned HTTPS Vercel origin and redeploy. Apply the schema before testing registration. Configure the Paystack webhook after the public domain is available.
-
-On Windows, [`deploy.ps1`](./deploy.ps1) automates a first deployment from PowerShell. From the project root, run:
-
-```powershell
-powershell -NoProfile -ExecutionPolicy Bypass -File .\deploy.ps1
-```
-
-The script installs missing Node.js, Git, and GitHub CLI tools with `winget` (and requires Node.js 22+), runs the build and tests, creates a Supabase migration from `schema.sql`, asks for confirmation before applying it to a new/empty Supabase project, pushes a private-by-default GitHub repository, sets Vercel environment variables from hidden terminal input, deploys twice to set the final origin, and prints the live URL. It prompts for GitHub/Vercel sign-in and a Supabase access token; those authentication flows may open a browser. Supabase CLI may also request the database password in the terminal. It prints the Paystack webhook URL for adding in Paystack Test Mode. CLI deployment does not connect GitHub push events to Vercel; configure that integration in Vercel if automatic redeploys on future pushes are needed.
-
-## Create the first school operator
-
-Teacher registrations require approval through the Operations portal. Create a trusted operator account in Supabase Authentication, then run a SQL statement in the Supabase SQL editor for that account. Replace the placeholder UUID with the account's actual Auth user ID:
+Create a trusted staff account in Supabase Authentication, then set its profile role in the SQL Editor:
 
 ```sql
-update auth.users
-set raw_user_meta_data = coalesce(raw_user_meta_data, '{}'::jsonb)
-  || '{"role":"operator","full_name":"School Operations"}'::jsonb
-where id = 'REPLACE_WITH_AUTH_USER_UUID';
-
-insert into public.operational_users (user_id)
-values ('REPLACE_WITH_AUTH_USER_UUID')
-on conflict (user_id) do nothing;
+update public.profiles
+set role = 'operations', is_active = true
+where email = 'YOUR_TRUSTED_STAFF_EMAIL';
 ```
 
-Only add trusted school staff to `operational_users`. The Operations portal can approve or suspend teachers and reassign students; assignment changes are capacity-checked server-side and recorded in the assignment history. Approving a teacher automatically retries eligible pending student assignments.
+Only grant this role to authorized school staff.
 
-## Deployment and validation notes
+## Local checks
 
-For manual deployment, apply the current [`supabase/schema.sql`](./supabase/schema.sql) before deploying the matching API code; `deploy.ps1` applies it through a Supabase migration instead. The schema includes the connected learning tables, protected RPCs, automatic assignment and class enrollment triggers, and RLS enabled with no client table policies (default deny). Schema changes have not been executed against a live Supabase/PostgreSQL instance in this workspace; use a test project first and inspect the result before production use.
+Use Node.js 22 or newer:
 
+```sh
+npm run build
+npm test
+```
+
+The build checks required route files, JavaScript syntax and accidental exposure of server-only credentials in the browser bundle. Tests cover core enrollment rules and session helpers. These automated checks do not replace a real end-to-end test with a Paystack test transaction and a test student/teacher account.
+
+## Deployment
+
+Vercel deploys the root frontend and the `api/` serverless functions. After changing environment variables, redeploy the project. The health endpoint checks Supabase connectivity and the presence of a Paystack test key:
+
+`https://sean-online-school.vercel.app/api/health`
+
+A successful deployment or health check alone does not prove every classroom workflow has passed end-to-end testing. Validate student registration/payment, login, teacher approval, class publication, lesson access, assignment submission and grading before using real payments.
