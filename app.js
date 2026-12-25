@@ -62,7 +62,9 @@ async function loadOperationsData(){
   return data;
 }
 
-function formatNairaKobo(value){return "₦"+(Number(value||0)/100).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});}\n\nfunction formatDate(value,options={dateStyle:"medium",timeStyle:"short"}){
+function formatNairaKobo(value){return "₦"+(Number(value||0)/100).toLocaleString("en-NG",{minimumFractionDigits:2,maximumFractionDigits:2});}
+
+function formatDate(value,options={dateStyle:"medium",timeStyle:"short"}){
   const date=new Date(value);
   return Number.isNaN(date.getTime())?"Schedule pending":date.toLocaleString("en-NG",options);
 }
