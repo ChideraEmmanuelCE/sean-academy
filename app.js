@@ -240,7 +240,7 @@ function landing() {
       <div class="footer-about"><div class="brand footer-brand"><span class="brand-mark"><img class="school-logo" src="/assets/sean-school-logo.svg" alt="" /></span><span>Sean Online School</span></div><p>A thoughtful learning community helping children build strong foundations, develop confidence and make steady progress at every stage.</p><a class="footer-more" href="#about">Discover our approach</a><div class="footer-school-note"><strong>Learning with purpose.</strong><span>For students aged 5–16.</span></div></div>
       <div><h4>About the school</h4><a href="#about">Who we are</a><a href="#about">Our story</a><a href="#about">Our approach</a><a href="#how">How learning works</a><a href="#faq">Frequently asked questions</a></div>
       <div><h4>Learning resources</h4><a href="#subjects">Subjects</a><a href="#tiers">Learning stages</a><a href="#how">The learning journey</a><a href="#faq">Registration information</a><a href="#faq">Student support</a></div>
-      <div><h4>Student access</h4><a href="#portals" data-action="student-login">Student portal</a><a href="#portals" data-action="register">New student enrolment</a></div>
+      <div><h4>Student access</h4><a href="#portals" data-action="student-login">Student portal</a><a href="#portals" data-action="register">New student enrolment</a><a href="/become-a-tutor">Become a tutor</a></div>
     </div><div class="footer-bottom"><span>© 2026 Sean Online School. All rights reserved.</span><div><a href="#faq">Privacy and account help</a><a href="#faq">Terms and policies</a><a href="#portals">Portal access</a></div></div></div></footer>
   </div>`;
   applyTheme("warm");
@@ -1345,9 +1345,139 @@ new MutationObserver(records=>{
 }).observe(document.body,{childList:true,subtree:true});
 enhanceCustomSelects(document);
 
+
+function tutorApplication(){
+  landingObserver?.disconnect();
+  app.innerHTML = \`
+  <div class="shell public-site tutor-application-page">
+    <header class="topbar"><div class="topbar-inner">
+      <a class="brand" href="/" aria-label="Sean Online School home"><span class="brand-mark"><img class="school-logo" src="/assets/sean-school-logo.svg" alt="" /></span><span>Sean Online School</span></a>
+      <a class="btn btn-outline tutor-home-link" href="/">Back to home</a>
+    </div></header>
+    <main class="tutor-application-main">
+      <section class="tutor-application-intro">
+        <div class="eyebrow">Teach with us</div>
+        <h1>Help young minds grow.</h1>
+        <p>We are looking for thoughtful, dependable educators who can make learning clear, engaging and encouraging for students aged 5–16.</p>
+        <div class="tutor-value-list">
+          <div><span>01</span><div><strong>Share your strengths</strong><p>Tell us the subjects, age groups and lesson formats you are confident teaching.</p></div></div>
+          <div><span>02</span><div><strong>Set your expectations</strong><p>Choose your preferred pay schedule and share a salary expectation.</p></div></div>
+          <div><span>03</span><div><strong>We review your application</strong><p>Our school team will review your details and contact you about the next steps.</p></div></div>
+        </div>
+        <div class="tutor-note"><strong>A note before you apply</strong><p>This form is an application, not an automatic teacher account. Teaching access is provided after the school has reviewed and approved an application.</p></div>
+      </section>
+      <section class="tutor-form-card">
+        <div class="tutor-form-heading"><div class="eyebrow">Tutor application</div><h2>Tell us about yourself</h2><p>Complete the details below. Fields marked with an asterisk are required.</p></div>
+        <form id="tutorApplicationForm">
+          <input type="text" name="website" class="tutor-honeypot" tabindex="-1" autocomplete="off" aria-hidden="true">
+          <div class="tutor-form-section"><h3>01 <span>Personal details</span></h3>
+            <div class="tutor-fields two">
+              <div class="field"><label for="tutorName">Full name *</label><input id="tutorName" name="full_name" autocomplete="name" maxlength="120" required placeholder="Your full name"></div>
+              <div class="field"><label for="tutorEmail">Email address *</label><input id="tutorEmail" name="email" type="email" autocomplete="email" maxlength="254" required placeholder="you@example.com"></div>
+              <div class="field"><label for="tutorPhone">Phone number *</label><input id="tutorPhone" name="phone" type="tel" autocomplete="tel" maxlength="40" required placeholder="+234"></div>
+              <div class="field"><label for="tutorLocation">City and state *</label><input id="tutorLocation" name="location" autocomplete="address-level2" maxlength="160" required placeholder="e.g. Lagos, Nigeria"></div>
+            </div>
+          </div>
+          <div class="tutor-form-section"><h3>02 <span>Professional background</span></h3>
+            <div class="field"><label for="tutorQualifications">Qualifications and relevant certifications *</label><textarea id="tutorQualifications" name="qualifications" required minlength="2" maxlength="3000" placeholder="Share your degree, teaching certificates, training or other relevant qualifications."></textarea></div>
+            <div class="field tutor-experience-field"><label for="tutorExperience">Years of teaching or tutoring experience *</label><input id="tutorExperience" name="experience_years" type="number" min="0" max="60" step="0.5" required value="0"><span class="field-help">Include classroom, online, private tutoring or relevant mentoring experience.</span></div>
+          </div>
+          <div class="tutor-form-section"><h3>03 <span>What you can offer</span></h3>
+            <fieldset class="tutor-choice-group"><legend>Which subjects can you teach? *</legend><p>Select every subject you are comfortable teaching.</p><div class="tutor-choice-grid">
+              <label class="tutor-check"><input type="checkbox" name="subjects" value="Mathematics"><span>Mathematics</span></label>
+              <label class="tutor-check"><input type="checkbox" name="subjects" value="English Language"><span>English Language</span></label>
+              <label class="tutor-check"><input type="checkbox" name="subjects" value="Basic Science"><span>Basic Science</span></label>
+              <label class="tutor-check"><input type="checkbox" name="subjects" value="Computer Studies"><span>Computer Studies</span></label>
+              <label class="tutor-check"><input type="checkbox" name="subjects" value="Social Studies"><span>Social Studies</span></label>
+              <label class="tutor-check"><input type="checkbox" name="subjects" value="Creative Arts"><span>Creative Arts</span></label>
+              <label class="tutor-check"><input type="checkbox" name="subjects" value="Yoruba"><span>Yoruba</span></label>
+              <label class="tutor-check"><input type="checkbox" name="subjects" value="French"><span>French</span></label>
+            </div></fieldset>
+            <fieldset class="tutor-choice-group"><legend>Which age groups can you support? *</legend><div class="tutor-choice-grid">
+              <label class="tutor-check"><input type="checkbox" name="age_groups" value="Ages 5–8"><span>Ages 5–8</span></label>
+              <label class="tutor-check"><input type="checkbox" name="age_groups" value="Ages 9–12"><span>Ages 9–12</span></label>
+              <label class="tutor-check"><input type="checkbox" name="age_groups" value="Ages 13–16"><span>Ages 13–16</span></label>
+            </div></fieldset>
+            <fieldset class="tutor-choice-group"><legend>What teaching formats can you offer? *</legend><p>Select all that apply.</p><div class="tutor-choice-grid">
+              <label class="tutor-check"><input type="checkbox" name="teaching_formats" value="Live one-to-one lessons"><span>Live one-to-one lessons</span></label>
+              <label class="tutor-check"><input type="checkbox" name="teaching_formats" value="Small-group lessons"><span>Small-group lessons</span></label>
+              <label class="tutor-check"><input type="checkbox" name="teaching_formats" value="Recorded lessons"><span>Recorded lessons</span></label>
+              <label class="tutor-check"><input type="checkbox" name="teaching_formats" value="Assignments and feedback"><span>Assignments and feedback</span></label>
+            </div></fieldset>
+            <div class="field"><label for="tutorApproach">How would you describe your teaching approach? *</label><textarea id="tutorApproach" name="teaching_approach" required minlength="20" maxlength="3000" placeholder="How do you explain difficult ideas, keep learners engaged and check that they understand?"></textarea></div>
+            <div class="field"><label for="tutorAvailability">Your availability *</label><textarea id="tutorAvailability" name="availability" required maxlength="500" placeholder="Mention your available days, preferred hours and time zone."></textarea></div>
+            <div class="field"><label for="tutorPortfolio">Portfolio, LinkedIn or teaching sample link <span class="optional-label">Optional</span></label><input id="tutorPortfolio" name="portfolio_url" type="url" maxlength="500" placeholder="https://"></div>
+          </div>
+          <div class="tutor-form-section tutor-pay-section"><h3>04 <span>Pay expectations</span></h3>
+            <p class="tutor-pay-intro">Set an amount that reflects your experience and the teaching support you can provide.</p>
+            <div class="tutor-salary-head"><label for="tutorSalary">Your salary expectation</label><output id="tutorSalaryOutput" for="tutorSalary" aria-live="polite">₦40,000 / month</output></div>
+            <input id="tutorSalary" class="tutor-salary-slider" type="range" name="monthly_salary_expectation" min="10000" max="120000" step="2500" value="40000">
+            <div class="tutor-slider-ends"><span>Adjust to your expectation</span><span>Drag to set</span></div>
+            <fieldset class="tutor-frequency"><legend>Preferred payment schedule</legend>
+              <label><input type="radio" name="pay_frequency" value="monthly" checked><span><strong>Monthly</strong><small>Paid once a month</small></span></label>
+              <label><input type="radio" name="pay_frequency" value="weekly"><span><strong>Weekly</strong><small id="tutorWeeklyHint">Estimated weekly equivalent</small></span></label>
+            </fieldset>
+            <p class="tutor-pay-footnote" id="tutorPayFootnote">You can adjust this amount before submitting. Your preference will be considered during the application review.</p>
+          </div>
+          <div class="tutor-submit-area"><label class="tutor-consent"><input type="checkbox" name="consent" required><span>I confirm that the information provided is accurate and may be used by Sean Online School to review my tutor application.</span></label><div class="tutor-form-feedback" id="tutorFormFeedback" role="status" aria-live="polite"></div><button class="btn btn-primary tutor-submit" type="submit">Submit tutor application</button><p>Your details are sent securely to the school team for review.</p></div>
+        </form>
+      </section>
+    </main>
+    <footer class="tutor-page-footer"><span>© 2026 Sean Online School</span><a href="/">Return to the school homepage</a></footer>
+  </div>\`;
+  applyTheme("warm");
+  const form=$("#tutorApplicationForm");
+  const slider=$("#tutorSalary");
+  const output=$("#tutorSalaryOutput");
+  const weeklyHint=$("#tutorWeeklyHint");
+  const payFootnote=$("#tutorPayFootnote");
+  const money=value=>"₦"+Number(value).toLocaleString("en-NG");
+  const updatePay=()=>{
+    const monthly=Number(slider.value);
+    const frequency=form.querySelector('input[name="pay_frequency"]:checked')?.value||"monthly";
+    const weekly=Math.round(monthly*12/52/100)*100;
+    output.textContent=money(frequency==="weekly"?weekly:monthly)+(frequency==="weekly"?" / week":" / month");
+    weeklyHint.textContent="Approx. "+money(weekly)+" each week";
+    payFootnote.textContent=frequency==="weekly"
+      ?"The weekly figure is an estimate based on your monthly expectation. Your preferred schedule will be considered during the application review."
+      :"You can adjust this amount before submitting. Your preference will be considered during the application review.";
+  };
+  slider.addEventListener("input",updatePay);
+  form.querySelectorAll('input[name="pay_frequency"]').forEach(el=>el.addEventListener("change",updatePay));
+  updatePay();
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    if(!form.reportValidity())return;
+    const checked=name=>Array.from(form.querySelectorAll('input[name="'+name+'"]:checked')).map(el=>el.value);
+    const payload={
+      full_name:form.elements.full_name.value.trim(),email:form.elements.email.value.trim(),
+      phone:form.elements.phone.value.trim(),location:form.elements.location.value.trim(),
+      qualifications:form.elements.qualifications.value.trim(),experience_years:Number(form.elements.experience_years.value),
+      subjects:checked("subjects"),age_groups:checked("age_groups"),teaching_formats:checked("teaching_formats"),
+      teaching_approach:form.elements.teaching_approach.value.trim(),availability:form.elements.availability.value.trim(),
+      portfolio_url:form.elements.portfolio_url.value.trim(),monthly_salary_expectation:Number(slider.value),
+      pay_frequency:form.querySelector('input[name="pay_frequency"]:checked')?.value||"monthly",website:form.elements.website.value
+    };
+    const button=form.querySelector('[type="submit"]'),feedback=$("#tutorFormFeedback");
+    button.disabled=true;button.textContent="Submitting application…";feedback.textContent="";feedback.className="tutor-form-feedback";
+    try{
+      const response=await fetch("/api/tutor-application",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+      const result=await response.json().catch(()=>({}));
+      if(!response.ok)throw new Error(result.error||"We could not submit your application. Please try again.");
+      form.innerHTML='<div class="tutor-success"><span class="tutor-success-mark" aria-hidden="true">✓</span><div class="eyebrow">Application received</div><h2>Thank you for applying.</h2><p class="tutor-success-message"></p><a class="btn btn-primary" href="/">Return to home</a></div>';
+      form.querySelector(".tutor-success-message").textContent=result.message||"Your application has been received. Our school team will review your details and contact you.";
+      window.scrollTo({top:0,behavior:"smooth"});
+    }catch(error){
+      feedback.textContent=error.message||"Something went wrong. Please try again.";
+      feedback.classList.add("is-error");button.disabled=false;button.textContent="Submit tutor application";
+    }
+  });
+}
+
 function handleRoute(){
   const hash=location.hash;
   const path=location.pathname;
+  if(path==="/become-a-tutor"||path==="/become-a-tutor/"){tutorApplication();return;}
   if(path==="/teacher"||path==="/teacher/"){
     if(state.user?.role==="Teacher") teacher("overview");
     else auth("login","Teacher");
