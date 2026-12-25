@@ -1196,3 +1196,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 }
 @media(max-width:380px){.content{padding:16px 12px 26px}.stat-grid{gap:8px}.stat-card{padding:12px}.stat-label{font-size:10px}.footer-grid{grid-template-columns:1fr}.footer-grid>div:first-child{grid-column:auto}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+.public-site .nav-actions{grid-template-columns:1fr!important}
+.public-site .nav-actions .btn{width:100%;justify-content:center}
