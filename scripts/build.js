@@ -3,7 +3,7 @@ const path=require("node:path");
 const {execFileSync}=require("node:child_process");
 const required=[
   "index.html","app.js","styles.css","api/_lib/core.js",
-  "api/health.js","api/auth/login.js","api/auth/logout.js","api/auth/session.js","api/auth/profile.js",
+  "api/health.js","api/auth/[action].js",
   "api/teacher/register.js","api/teacher/data.js","api/teacher/actions.js",
   "api/student/data.js","api/student/actions.js",
   "api/operations/data.js","api/operations/actions.js",
