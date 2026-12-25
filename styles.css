@@ -1565,3 +1565,40 @@ input,select,textarea{color:var(--ink)}
 .tutor-application-details p{margin:8px 0;color:#70574C;font-size:12px;line-height:1.6}
 .tutor-application-details a{color:#A65E4B;text-decoration:underline;overflow-wrap:anywhere}
 .tutor-applications-admin .table{min-width:850px}
+
+
+/* Teacher wallet: compact financial summary and readable ledger tables. */
+.teacher-wallet-banner{
+  display:flex;align-items:center;justify-content:space-between;gap:22px;
+  margin:0 0 18px;padding:22px 26px;border:1px solid #EADBD0;border-radius:18px;
+  background:linear-gradient(112deg,#4B3028 0%,#67483D 62%,#806052 100%);
+  color:#FFF9F3;box-shadow:0 12px 30px rgba(75,48,40,.10)
+}
+.teacher-wallet-banner>div:first-child{display:grid;gap:5px}
+.wallet-eyebrow{color:#F2B6A4;font-size:10px;font-weight:900;letter-spacing:.13em}
+.wallet-main-value{display:block;color:#FFFCF8;font-size:clamp(27px,4vw,38px);font-weight:950;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.teacher-wallet-banner small{color:#E5D2C6;font-size:11px}
+.teacher-wallet-banner-meta{display:flex;align-items:center;gap:20px}
+.teacher-wallet-banner-meta>span{display:grid;gap:4px;color:#E5D2C6;font-size:11px}
+.teacher-wallet-banner-meta strong{color:#FFF9F3;font-size:17px;font-variant-numeric:tabular-nums}
+.teacher-wallet-banner .btn{border-color:rgba(255,255,255,.35);background:rgba(255,255,255,.10);color:#FFF9F3}
+.teacher-wallet-banner .btn:hover{background:rgba(255,255,255,.18)}
+.teacher-wallet-large{min-height:158px;margin-top:6px;padding:28px 30px}
+.wallet-stat-grid{margin-top:16px}
+.wallet-history,.wallet-admin-table{margin-top:18px}
+.wallet-history .table,.wallet-admin-table .table{min-width:760px}
+.wallet-credit{color:#2F8067}
+.wallet-debit{color:#A64F43}
+.wallet-modal-copy{margin:0 0 18px;color:#80685D;font-size:13px;line-height:1.65}
+.wallet-modal-copy strong{color:#4B3028}
+@media(max-width:640px){
+ .teacher-wallet-banner{align-items:flex-start;flex-direction:column;gap:16px;padding:19px}
+ .teacher-wallet-banner-meta{width:100%;justify-content:space-between;gap:12px}
+ .teacher-wallet-banner-meta .btn{flex:0 0 auto}
+ .teacher-wallet-large{min-height:140px}
+ .wallet-stat-grid{grid-template-columns:1fr 1fr}
+}
+@media(max-width:380px){
+ .wallet-stat-grid{grid-template-columns:1fr}
+ .teacher-wallet-banner-meta{align-items:flex-start;flex-direction:column}
+}
