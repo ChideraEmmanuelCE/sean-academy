@@ -183,9 +183,10 @@ function landing() {
         <a href="#subjects">Subjects</a>
         <a href="#how">How it works</a>
         <a href="#faq">FAQs</a>
-        <div class="nav-actions">
-          <button class="btn btn-outline" data-action="login">Sign in</button>
-          <button class="btn btn-primary" data-action="register">Get started</button>
+        <div class="nav-actions portal-actions">
+          <button class="btn btn-outline" data-action="student-login">Student sign in</button>
+          <button class="btn btn-outline" data-action="teacher-login">Teacher sign in</button>
+          <button class="btn btn-primary" data-action="register">Create student account</button>
         </div>
       </nav>
       <button class="menu-btn" data-action="menu" aria-label="Open navigation" aria-expanded="false"><span class="burger-icon"><i></i><i></i><i></i></span></button>
@@ -193,39 +194,41 @@ function landing() {
     <section class="hero" aria-labelledby="home-title">
       <div class="container hero-inner">
         <div class="hero-copy">
-          <div class="hero-kicker"><span class="kicker-dot"></span> A brighter way to learn</div>
           <h1 id="home-title">Big ideas start with <span>curious minds.</span></h1>
           <p>Give every child room to explore, ask questions and grow. Engaging lessons, thoughtful teachers and learning that makes sense.</p>
           <div class="hero-actions">
-            <button class="btn btn-primary" data-action="register">Start learning <span aria-hidden="true">↗</span></button>
+            <button class="btn btn-primary" data-action="register">Start learning</button>
             <a class="btn btn-outline" href="#subjects">Explore subjects</a>
           </div>
-          <div class="hero-trust"><span class="trust-stars" aria-hidden="true">✳ ✳ ✳</span><span>Made for growing minds, ages 5–16</span></div>
+          <div class="hero-trust"><span>Made for growing minds, ages 5–16</span></div>
         </div>
         <div class="hero-visual">
           <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1500&q=88" alt="Children learning together in a bright classroom" fetchpriority="high">
           <div class="visual-caption"><span class="caption-mark">S</span><span><strong>Learn at your own pace</strong><small>Curiosity looks good on you.</small></span></div>
-          <span class="visual-spark spark-one" aria-hidden="true">✳</span>
-          <span class="visual-spark spark-two" aria-hidden="true">✦</span>
         </div>
       </div>
     </section>
     <section class="section" id="about"><div class="container"><div class="section-head"><div class="eyebrow">Why Sean School</div><h2>Learning that grows with every child</h2><p>A supportive online and offline experience built for curious young minds.</p></div><div class="feature-grid">
       ${feature("video","YouTube video lessons","Teachers can add videos that play inside each lesson, with a direct YouTube link too.")}${feature("practice","Interactive practice","Immediate quiz feedback builds confidence and mastery.")}${feature("teacher","Teacher support","Ask questions and receive meaningful help from teachers.")}${feature("progress","Visible progress","Simple dashboards make growth easy to understand.")}${feature("tiers","Age-adaptive learning","Content is tailored for Junior, Intermediate, and Senior learners.")}${feature("offline","Offline ready","Teachers can keep learning records working without internet.")}</div></div></section>
     <section class="section alt" id="subjects"><div class="container"><div class="section-head"><div class="eyebrow">Our subjects</div><h2>Build strong foundations</h2></div><div class="subject-grid">
-      <article class="subject-card math"><div class="character-icon">${characterIllustration("mathematics")}</div><h3>Mathematics</h3><p>From number sense to algebra, geometry and quantitative reasoning.</p><a href="#how" class="text-button">Explore maths →</a></article>
-      <article class="subject-card english"><div class="character-icon">${characterIllustration("reading")}</div><h3>English Language</h3><p>Grammar, reading, vocabulary and confident composition skills.</p><a href="#how" class="text-button">Explore English →</a></article>
-      <article class="subject-card"><div class="character-icon">${characterIllustration("video")}</div><h3>Basic Science</h3><p>Discover living things, matter, energy and the world around us through practical science.</p><a href="#how" class="text-button">Explore science →</a></article>
-      <article class="subject-card"><div class="character-icon">${characterIllustration("progress")}</div><h3>Computer Studies</h3><p>Build digital confidence with computer fundamentals, safe technology use and problem-solving.</p><a href="#how" class="text-button">Explore computing →</a></article>
-      <article class="subject-card"><div class="character-icon">${characterIllustration("teacher")}</div><h3>Social Studies</h3><p>Understand communities, culture, citizenship and how people live and work together.</p><a href="#how" class="text-button">Explore social studies →</a></article>
-      <article class="subject-card"><div class="character-icon">${characterIllustration("tiers")}</div><h3>Three learning tiers</h3><p>Purpose-built experiences for ages 5–8, 9–12 and 13–16.</p><a href="#how" class="text-button">View age groups →</a></article>
+      <article class="subject-card math"><div class="character-icon">${characterIllustration("mathematics")}</div><h3>Mathematics</h3><p>From number sense to algebra, geometry and quantitative reasoning.</p><a href="#how" class="text-button">Explore maths</a></article>
+      <article class="subject-card english"><div class="character-icon">${characterIllustration("reading")}</div><h3>English Language</h3><p>Grammar, reading, vocabulary and confident composition skills.</p><a href="#how" class="text-button">Explore English</a></article>
+      <article class="subject-card"><div class="character-icon">${characterIllustration("video")}</div><h3>Basic Science</h3><p>Discover living things, matter, energy and the world around us through practical science.</p><a href="#how" class="text-button">Explore science</a></article>
+      <article class="subject-card"><div class="character-icon">${characterIllustration("progress")}</div><h3>Computer Studies</h3><p>Build digital confidence with computer fundamentals, safe technology use and problem-solving.</p><a href="#how" class="text-button">Explore computing</a></article>
+      <article class="subject-card"><div class="character-icon">${characterIllustration("teacher")}</div><h3>Social Studies</h3><p>Understand communities, culture, citizenship and how people live and work together.</p><a href="#how" class="text-button">Explore social studies</a></article>
+      <article class="subject-card"><div class="character-icon">${characterIllustration("tiers")}</div><h3>Three learning tiers</h3><p>Purpose-built experiences for ages 5–8, 9–12 and 13–16.</p><a href="#how" class="text-button">View age groups</a></article>
     </div></div></section>
     <section class="section" id="how"><div class="container"><div class="section-head"><div class="eyebrow">How learning works</div><h2>A simple path to progress</h2></div><div class="steps-grid">
       <article class="step-card"><div class="step-number">01</div><h3>Learn</h3><p>Watch structured video explanations at your own pace.</p></article><article class="step-card"><div class="step-number">02</div><h3>Practise</h3><p>Complete quick checks and receive immediate feedback.</p></article><article class="step-card"><div class="step-number">03</div><h3>Grow</h3><p>Submit assignments and track teacher-graded progress.</p></article></div></div></section>
-    <section class="section alt"><div class="container"><div class="tier-grid"><article class="tier-card junior"><div class="character-icon">${characterIllustration("junior")}</div><h3>Junior</h3><p>Ages 5–8 · Large interactions, guided phonics and foundational numeracy.</p></article><article class="tier-card intermediate"><div class="character-icon">${characterIllustration("intermediate")}</div><h3>Intermediate</h3><p>Ages 9–12 · Structured fractions, grammar and clear writing foundations.</p></article><article class="tier-card senior"><div class="character-icon">${characterIllustration("senior")}</div><h3>Senior</h3><p>Ages 13–16 · Mature academic content across algebra and literary evaluation.</p></article></div></div></section>
+    <section class="section alt" id="tiers"><div class="container"><div class="tier-grid"><article class="tier-card junior"><div class="character-icon">${characterIllustration("junior")}</div><h3>Junior</h3><p>Ages 5–8 · Large interactions, guided phonics and foundational numeracy.</p></article><article class="tier-card intermediate"><div class="character-icon">${characterIllustration("intermediate")}</div><h3>Intermediate</h3><p>Ages 9–12 · Structured fractions, grammar and clear writing foundations.</p></article><article class="tier-card senior"><div class="character-icon">${characterIllustration("senior")}</div><h3>Senior</h3><p>Ages 13–16 · Mature academic content across algebra and literary evaluation.</p></article></div></div></section>
     <section class="section" id="faq"><div class="container"><div class="section-head"><div class="eyebrow">Questions</div><h2>Frequently asked</h2></div><div class="faq"><details class="faq-item"><summary>How much is registration?</summary><p>The student registration fee is ₦5,000 for one-time enrollment.</p></details><details class="faq-item"><summary>Can learning continue offline?</summary><p>Teachers can save attendance, lesson notes and classes offline. Eligible learning resources must also be cached explicitly.</p></details><details class="faq-item"><summary>Who can register?</summary><p>Students can create profiles and enroll in the learning programme.</p></details></div></div></section>
     <div class="container"><section class="cta"><h2>Ready to begin a brighter learning journey?</h2><p>Student enrollment is ₦5,000 one time.</p><button class="btn" data-action="register">Get Started</button></section></div>
-    <footer class="footer"><div class="container"><div class="footer-grid"><div><div class="brand footer-brand"><span class="brand-mark">S</span><span>Sean Online School</span></div><p>Hybrid learning for growing minds.</p></div><div><h4>Explore</h4><a href="#subjects">Subjects</a><a href="#how">How it works</a></div><div><h4>Account</h4><a href="#" data-action="login">Sign in</a><a href="#" data-action="register">Register</a></div><div><h4>Teacher</h4><a href="#" data-action="login">Teacher sign in</a></div></div><div class="copyright">© 2026 Sean Online School</div></div></footer>
+    <footer class="footer"><div class="container"><div class="footer-grid">
+      <div class="footer-about"><div class="brand footer-brand"><span class="brand-mark">S</span><span>Sean Online School</span></div><p>A thoughtful hybrid learning experience where children build strong foundations, learn with confidence and grow at their own pace.</p><a class="footer-more" href="#about">Discover our approach</a></div>
+      <div><h4>Our school</h4><a href="#about">About the school</a><a href="#about">Our story</a><a href="#how">How learning works</a><a href="#faq">Frequently asked questions</a></div>
+      <div><h4>Learning</h4><a href="#subjects">Subjects</a><a href="#tiers">Learning tiers</a><a href="#how">Learning journey</a><a href="#faq">Enrollment information</a></div>
+      <div><h4>Portals</h4><a href="#" data-action="student-login">Student sign in</a><a href="#" data-action="teacher-login">Teacher sign in</a><a href="#" data-action="register">Create student account</a><a href="#faq">Student support</a></div>
+    </div><div class="footer-bottom"><span> 2026 Sean Online School. All rights reserved.</span><div><a href="#faq">Privacy and account help</a><a href="#faq">Terms and policies</a></div></div></div></footer>
   </div>`;
   applyTheme("warm");
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -266,11 +269,12 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 
 function feature(illustration,title,text){ return `<article class="feature-card"><div class="character-icon">${characterIllustration(illustration)}</div><h3>${title}</h3><p>${text}</p></article>`; }
 
-function auth(mode="register") {
-  app.innerHTML = `<div class="auth-wrap"><aside class="auth-side"><a class="brand" href="#landing" style="color:white"><span class="brand-mark" style="background:white;color:var(--navy)">S</span><span>Sean Online School</span></a><div><div class="eyebrow">Every learner belongs</div><h1>Grow with confidence.</h1><p>Join engaging classes, build strong foundations and receive support from caring teachers.</p></div><small>© 2026 Sean Online School</small></aside><main class="auth-panel"><div class="auth-card"><button class="text-button" data-action="landing">← Back to home</button><h2>${mode==="login"?"Welcome back":"Create your student profile"}</h2><p style="color:var(--muted)">${mode==="login"?"Sign in with the account used for paid enrollment.":"One-time enrollment: ₦5,000. Your account is activated only after Paystack verifies payment."}</p>
+function auth(mode="register",loginRole="Student") {
+  let role=loginRole;
+  const roleLabel=role==="Teacher"?"Teacher":"Student";
+  app.innerHTML = `<div class="auth-wrap"><aside class="auth-side"><a class="brand" href="#landing" data-action="landing"><span class="brand-mark">S</span><span>Sean Online School</span></a><div class="auth-side-copy"><div class="eyebrow">Sean Online School</div><h1>${role==="Teacher"&&mode==="login"?"Welcome back, teacher.":"Grow with confidence."}</h1><p>${role==="Teacher"&&mode==="login"?"Sign in to manage your classes, lessons and student progress.":"Join engaging classes, build strong foundations and receive support from caring teachers."}</p></div><small> 2026 Sean Online School</small></aside><main class="auth-panel"><div class="auth-card"><button class="back-home" type="button" data-action="landing"><span aria-hidden="true">←</span> Back to home</button><div class="auth-eyebrow">${mode==="login"?roleLabel+" portal":"Student enrollment"}</div><h2>${mode==="login"?(role==="Teacher"?"Teacher sign in":"Student sign in"):"Create your student profile"}</h2><p class="auth-intro">${mode==="login"?(role==="Teacher"?"Use your approved teacher account to continue.":"Sign in with the account used for paid enrollment."):"One-time enrollment: ₦5,000. Your account is activated only after Paystack verifies payment."}</p>
   ${mode==="register"?`<div class="role-tabs"><button type="button" class="role-tab active" data-role="Student">Student</button><button type="button" class="role-tab" data-role="Teacher">Teacher</button></div>`:""}
-  <form id="authForm"><div id="authFields"></div><button class="btn btn-primary" style="width:100%;margin-top:8px" type="submit">${mode==="login"?"Sign In":"Continue to enrollment"}</button></form><p style="text-align:center;color:var(--muted);font-size:13px">${mode==="login"?"New here?":"Already have an account?"} <button class="text-button" data-action="${mode==="login"?"register":"login"}">${mode==="login"?"Create account":"Sign in"}</button></p></div></main></div>`;
-  let role="Student";
+  <form id="authForm"><div id="authFields"></div><button class="btn btn-primary auth-submit" type="submit">${mode==="login"?(role==="Teacher"?"Sign in to teacher portal":"Sign in to student portal"):"Continue to enrollment"}</button></form><p class="auth-switch">${mode==="login"?"Need a student account?":"Already have an account?"} <button class="text-button" data-action="${mode==="login"?"register":"student-login"}">${mode==="login"?"Create account":"Sign in"}</button></p></div></main></div>`;
   renderAuthFields(role,mode);
   document.querySelectorAll("[data-role]").forEach(tab=>tab.addEventListener("click",()=>{
     document.querySelectorAll("[data-role]").forEach(item=>item.classList.remove("active"));
@@ -380,7 +384,7 @@ function checkout(){
     app.innerHTML=`<main class="auth-panel"><div class="auth-card"><h2>Continue enrollment</h2><p>For your safety, restart registration to continue. Your password is never saved in the browser.</p><button class="btn btn-primary" data-action="register">Return to registration</button></div></main>`;
     return;
   }
-  app.innerHTML=`<div class="auth-wrap"><aside class="auth-side"><a class="brand" href="#landing" style="color:white"><span class="brand-mark" style="background:white;color:var(--navy)">S</span><span>Sean Online School</span></a><div><div class="eyebrow">Student enrollment</div><h1>Almost ready to learn.</h1><p>Your profile is ready. Continue to Paystack's secure hosted checkout to pay the one-time registration fee.</p></div></aside><main class="auth-panel"><div class="auth-card"><button class="text-button" data-action="register">← Back</button><h2>Review enrollment</h2><div class="payment-summary"><div style="display:flex;justify-content:space-between"><span>One-time enrollment</span><strong>₦5,000</strong></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><small>Student</small><div><strong>${escapeHTML(s.name)}</strong></div><small>${escapeHTML(s.email)} · ${escapeHTML(s.tier)} learner</small><small>Subjects: ${escapeHTML(s.subjects.join(", "))}</small></div><div class="demo-box"><strong>Paystack test checkout</strong><br>Test mode only. Your student account remains locked until the server verifies the exact ₦5,000 NGN payment.</div><button class="btn btn-primary" id="payBtn" style="width:100%">Continue to secure payment</button></div></main></div>`;
+  app.innerHTML=`<div class="auth-wrap"><aside class="auth-side"><a class="brand" href="#landing" style="color:white"><span class="brand-mark" style="background:white;color:var(--navy)">S</span><span>Sean Online School</span></a><div><div class="eyebrow">Student enrollment</div><h1>Almost ready to learn.</h1><p>Your profile is ready. Continue to Paystack's secure hosted checkout to pay the one-time registration fee.</p></div></aside><main class="auth-panel"><div class="auth-card"><button class="text-button" data-action="register"><span aria-hidden="true">←</span> Back to registration</button><h2>Review enrollment</h2><div class="payment-summary"><div style="display:flex;justify-content:space-between"><span>One-time enrollment</span><strong>₦5,000</strong></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><small>Student</small><div><strong>${escapeHTML(s.name)}</strong></div><small>${escapeHTML(s.email)} · ${escapeHTML(s.tier)} learner</small><small>Subjects: ${escapeHTML(s.subjects.join(", "))}</small></div><div class="demo-box"><strong>Paystack test checkout</strong><br>Test mode only. Your student account remains locked until the server verifies the exact ₦5,000 NGN payment.</div><button class="btn btn-primary" id="payBtn" style="width:100%">Continue to secure payment</button></div></main></div>`;
   $("#payBtn").onclick=async()=>{
     const button=$("#payBtn");
     button.disabled=true;
@@ -564,7 +568,7 @@ function student(page="dashboard"){
         <span class="teacher-match-status ${assigned?"is-assigned":"is-pending"}">${assigned?"Assigned":"Pending"}</span>
       </div>`;
     }).join("");
-    content=`<div class="welcome"><div><small style="color:var(--muted)">${escapeHTML(new Date().toLocaleDateString("en-NG",{weekday:"long",day:"numeric",month:"long"}).toUpperCase())}</small><h1>Welcome back, ${firstName}.</h1><p>Your learning and class updates, all in one place.</p></div><button class="btn btn-primary" data-student-page="curriculum">Continue learning →</button></div>
+    content=`<div class="welcome"><div><small style="color:var(--muted)">${escapeHTML(new Date().toLocaleDateString("en-NG",{weekday:"long",day:"numeric",month:"long"}).toUpperCase())}</small><h1>Welcome back, ${firstName}.</h1><p>Your learning and class updates, all in one place.</p></div><button class="btn btn-primary" data-student-page="curriculum">Continue learning</button></div>
       <div class="stat-grid"><div class="stat-card"><div class="stat-label">Learning tier</div><div class="stat-value">${escapeHTML(u.tier||"")}</div><div class="stat-foot">Personal learning programme</div></div><div class="stat-card"><div class="stat-label">Lessons completed</div><div class="stat-value">${completedLessons.size}</div><div class="stat-foot">Across your published lessons</div></div><div class="stat-card"><div class="stat-label">Average score</div><div class="stat-value">${averageGrade===null?"—":`${averageGrade}%`}</div><div class="stat-foot">${grades.length?"From published grades":"No grades published yet"}</div></div><div class="stat-card"><div class="stat-label">Open assignments</div><div class="stat-value">${studentAssignments.filter(item=>item.status!=="Graded").length}</div><div class="stat-foot">Including submitted work awaiting review</div></div></div>
       <div class="dashboard-grid"><section class="panel"><div class="panel-head"><h3>Continue learning</h3><button class="text-button" data-student-page="curriculum">View all</button></div>${continueLessons.length?continueLessons.map(lessonRow).join(""):`<div class="empty-assignments"><strong>No lessons available yet.</strong><p>Lessons appear here when an assigned teacher publishes them.</p></div>`}</section><aside class="panel progress-panel">
         <div class="progress-panel-section">
@@ -1247,7 +1251,8 @@ function handleRoute(){
     paymentCallback();
     return;
   }
-  if(hash==="#login") auth("login");
+  if(hash==="#login") auth("login","Student");
+  else if(hash==="#teacher-login") auth("login","Teacher");
   else if(hash==="#register") auth("register");
   else if(hash==="#checkout") checkout();
   else if(state.user?.role==="Teacher") teacher("overview");
@@ -1293,7 +1298,8 @@ document.addEventListener("click",e=>{
     menu?.classList.remove("active");
     menu?.setAttribute("aria-expanded","false");
   }
-  if(action==="login"){location.hash="#login"}
+  if(action==="login"||action==="student-login"){location.hash="#login"}
+  if(action==="teacher-login"){location.hash="#teacher-login"}
   if(action==="register"){
     if(location.hash==="#register") auth("register");
     else location.hash="#register";
