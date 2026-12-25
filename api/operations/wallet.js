@@ -14,23 +14,29 @@ module.exports=async function(req,res){
     if(!teacher)return c.fail(res,404,"Teacher account not found.");
     if(teacher.status!=="approved")return c.fail(res,400,"Only approved teachers can receive a demo payout.");
     const reference="DEMO-"+crypto.randomUUID().toUpperCase();
-    const rows=await c.insert("teacher_wallet_transactions",{
-      teacher_id:teacherId,
-      amount_kobo:amount*100,
-      entry_type:"credit",
-      description:description||"Demo teacher payout",
-      reference,
-      source:"admin_demo",
-      created_by:user.id
+    const transaction=await c.request(c.env().url+"/rest/v1/rpc/record_teacher_wallet_entry",{
+      method:"POST",
+      headers:c.adminHeaders(),
+      body:JSON.stringify({
+        p_teacher_id:teacherId,
+        p_amount_kobo:amount*100,
+        p_entry_type:"credit",
+        p_description:description||"Demo teacher payout",
+        p_reference:reference,
+        p_source:"admin_demo",
+        p_created_by:user.id
+      })
     });
-    await c.insert("operations_audit_log",{
-      actor_id:user.id,
-      action:"demo-wallet-credit",
-      target_type:"teacher_wallet",
-      target_id:teacherId,
-      reason:"Demo payout ₦"+amount.toLocaleString("en-NG")+" · "+reference
-    });
-    await c.notify(teacherId,"Demo payout added","A demo payout of ₦"+amount.toLocaleString("en-NG")+" has been added to your teacher wallet.","wallet");
-    return c.send(res,201,{ok:true,transaction:rows[0]});
+    await Promise.allSettled([
+      c.insert("operations_audit_log",{
+        actor_id:user.id,
+        action:"demo-wallet-credit",
+        target_type:"teacher_wallet",
+        target_id:teacherId,
+        reason:"Demo payout ₦"+amount.toLocaleString("en-NG")+" · "+reference
+      }),
+      c.notify(teacherId,"Demo payout added","A demo payout of ₦"+amount.toLocaleString("en-NG")+" has been added to your teacher wallet.","wallet")
+    ]);
+    return c.send(res,201,{ok:true,transaction});
   }catch(e){return c.fail(res,e.status||500,e.message||"Could not credit the demo wallet.");}
 };
