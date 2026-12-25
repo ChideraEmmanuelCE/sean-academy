@@ -1,4 +1,4 @@
-const CACHE = "sean-school-v5";
+const CACHE = "pewat-school-v1";
 const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.json", "./assets/sean-school-logo.svg"];
 
 self.addEventListener("install", event => {
@@ -9,7 +9,7 @@ self.addEventListener("install", event => {
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys => Promise.all(
-      keys.filter(key => key.startsWith("sean-school-") && key !== CACHE).map(key => caches.delete(key))
+      keys.filter(key => key.startsWith("pewat-school-") && key !== CACHE).map(key => caches.delete(key))
     )).then(() => clients.claim())
   );
 });
