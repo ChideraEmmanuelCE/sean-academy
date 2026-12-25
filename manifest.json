@@ -3,7 +3,7 @@
   "short_name": "Sean School",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#FFFFFF",
-  "theme_color": "#173B63",
+  "background_color": "#FFF8F1",
+  "theme_color": "#4B3028",
   "icons": []
 }
