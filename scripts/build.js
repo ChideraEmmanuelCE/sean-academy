@@ -2,11 +2,9 @@ const fs=require("node:fs");
 const path=require("node:path");
 const {execFileSync}=require("node:child_process");
 const required=[
-  "index.html","app.js","styles.css","api/_lib/core.js",
-  "api/health.js","api/auth/[action].js",
-  "api/teacher/register.js","api/teacher/data.js","api/teacher/actions.js","api/tutor-application.js",
-  "api/student/data.js","api/student/actions.js",
-  "api/operations/data.js","api/operations/actions.js","api/operations/wallet.js",
+  "index.html","app.js","styles.css","api/_lib/core.js","api/[...route].js",
+  "api/auth/[action].js","api/teacher/register.js","api/teacher/data.js","api/teacher/actions.js","api/tutor-application.js",
+  "api/student/data.js","api/student/actions.js","api/operations/data.js","api/operations/actions.js","api/operations/wallet.js",
   "api/paystack/initialize.js","api/paystack/verify.js",
   "supabase/migrations/20261225_school_learning_workflows.sql","supabase/migrations/20261225_teacher_wallet_demo.sql"
 ];
