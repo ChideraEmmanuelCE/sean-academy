@@ -29,6 +29,14 @@
   ],
   "rewrites": [
     {
+      "source": "/become-a-tutor",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/become-a-tutor/",
+      "destination": "/index.html"
+    },
+    {
       "source": "/teacher",
       "destination": "/index.html"
     },
