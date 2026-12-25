@@ -183,11 +183,8 @@ function landing() {
         <a href="#subjects">Subjects</a>
         <a href="#how">How it works</a>
         <a href="#faq">FAQs</a>
-        <div class="nav-actions portal-actions">
-          <button class="btn btn-outline" data-action="student-login">Student sign in</button>
-          <button class="btn btn-outline" data-action="teacher-login">Teacher sign in</button>
-          <button class="btn btn-primary" data-action="register">Create student account</button>
-        </div>
+        <a href="#portals">Student and teacher portals</a>
+        <button class="btn btn-primary nav-enrol" data-action="register">Student enrolment</button>
       </nav>
       <button class="menu-btn" data-action="menu" aria-label="Open navigation" aria-expanded="false"><span class="burger-icon"><i></i><i></i><i></i></span></button>
     </div></header>
@@ -208,6 +205,27 @@ function landing() {
         </div>
       </div>
     </section>
+    <section class="portal-access" id="portals" aria-labelledby="portals-title">
+      <div class="container">
+        <div class="portal-access-heading">
+          <div><div class="eyebrow">Choose your portal</div><h2 id="portals-title">A separate space for every role</h2><p>Use the correct sign-in page for your school account.</p></div>
+        </div>
+        <div class="portal-access-grid">
+          <article class="portal-access-card portal-student">
+            <span class="portal-index">01</span><div class="portal-access-copy"><h3>Student portal</h3><p>Open your lessons, assignments, grades and teacher messages.</p></div>
+            <button class="btn btn-primary" data-action="student-login">Student sign in</button>
+          </article>
+          <article class="portal-access-card portal-teacher">
+            <span class="portal-index">02</span><div class="portal-access-copy"><h3>Teacher portal</h3><p>Manage classes, publish lessons, review work and support students.</p></div>
+            <button class="btn btn-outline" data-action="teacher-login">Teacher sign in</button>
+          </article>
+          <article class="portal-access-card portal-enrol">
+            <span class="portal-index">03</span><div class="portal-access-copy"><h3>New student enrolment</h3><p>Create a student profile and complete the school registration process.</p></div>
+            <button class="btn btn-outline" data-action="register">Create student account</button>
+          </article>
+        </div>
+      </div>
+    </section>
     <section class="section" id="about"><div class="container"><div class="section-head"><div class="eyebrow">Why Sean School</div><h2>Learning that grows with every child</h2><p>A supportive online and offline experience built for curious young minds.</p></div><div class="feature-grid">
       ${feature("video","YouTube video lessons","Teachers can add videos that play inside each lesson, with a direct YouTube link too.")}${feature("practice","Interactive practice","Immediate quiz feedback builds confidence and mastery.")}${feature("teacher","Teacher support","Ask questions and receive meaningful help from teachers.")}${feature("progress","Visible progress","Simple dashboards make growth easy to understand.")}${feature("tiers","Age-adaptive learning","Content is tailored for Junior, Intermediate, and Senior learners.")}${feature("offline","Offline ready","Teachers can keep learning records working without internet.")}</div></div></section>
     <section class="section alt" id="subjects"><div class="container"><div class="section-head"><div class="eyebrow">Our subjects</div><h2>Build strong foundations</h2></div><div class="subject-grid">
@@ -222,13 +240,12 @@ function landing() {
       <article class="step-card"><div class="step-number">01</div><h3>Learn</h3><p>Watch structured video explanations at your own pace.</p></article><article class="step-card"><div class="step-number">02</div><h3>Practise</h3><p>Complete quick checks and receive immediate feedback.</p></article><article class="step-card"><div class="step-number">03</div><h3>Grow</h3><p>Submit assignments and track teacher-graded progress.</p></article></div></div></section>
     <section class="section alt" id="tiers"><div class="container"><div class="tier-grid"><article class="tier-card junior"><div class="character-icon">${characterIllustration("junior")}</div><h3>Junior</h3><p>Ages 5–8 · Large interactions, guided phonics and foundational numeracy.</p></article><article class="tier-card intermediate"><div class="character-icon">${characterIllustration("intermediate")}</div><h3>Intermediate</h3><p>Ages 9–12 · Structured fractions, grammar and clear writing foundations.</p></article><article class="tier-card senior"><div class="character-icon">${characterIllustration("senior")}</div><h3>Senior</h3><p>Ages 13–16 · Mature academic content across algebra and literary evaluation.</p></article></div></div></section>
     <section class="section" id="faq"><div class="container"><div class="section-head"><div class="eyebrow">Questions</div><h2>Frequently asked</h2></div><div class="faq"><details class="faq-item"><summary>How much is registration?</summary><p>The student registration fee is ₦5,000 for one-time enrollment.</p></details><details class="faq-item"><summary>Can learning continue offline?</summary><p>Teachers can save attendance, lesson notes and classes offline. Eligible learning resources must also be cached explicitly.</p></details><details class="faq-item"><summary>Who can register?</summary><p>Students can create profiles and enroll in the learning programme.</p></details></div></div></section>
-    <div class="container"><section class="cta"><h2>Ready to begin a brighter learning journey?</h2><p>Student enrollment is ₦5,000 one time.</p><button class="btn" data-action="register">Get Started</button></section></div>
     <footer class="footer"><div class="container"><div class="footer-grid">
-      <div class="footer-about"><div class="brand footer-brand"><span class="brand-mark">S</span><span>Sean Online School</span></div><p>A thoughtful hybrid learning experience where children build strong foundations, learn with confidence and grow at their own pace.</p><a class="footer-more" href="#about">Discover our approach</a></div>
-      <div><h4>Our school</h4><a href="#about">About the school</a><a href="#about">Our story</a><a href="#how">How learning works</a><a href="#faq">Frequently asked questions</a></div>
-      <div><h4>Learning</h4><a href="#subjects">Subjects</a><a href="#tiers">Learning tiers</a><a href="#how">Learning journey</a><a href="#faq">Enrollment information</a></div>
-      <div><h4>Portals</h4><a href="#" data-action="student-login">Student sign in</a><a href="#" data-action="teacher-login">Teacher sign in</a><a href="#" data-action="register">Create student account</a><a href="#faq">Student support</a></div>
-    </div><div class="footer-bottom"><span> 2026 Sean Online School. All rights reserved.</span><div><a href="#faq">Privacy and account help</a><a href="#faq">Terms and policies</a></div></div></div></footer>
+      <div class="footer-about"><div class="brand footer-brand"><span class="brand-mark">S</span><span>Sean Online School</span></div><p>A thoughtful learning community helping children build strong foundations, develop confidence and make steady progress at every stage.</p><a class="footer-more" href="#about">Discover our approach</a><div class="footer-school-note"><strong>Learning with purpose.</strong><span>For students aged 5–16.</span></div></div>
+      <div><h4>About the school</h4><a href="#about">Who we are</a><a href="#about">Our story</a><a href="#about">Our approach</a><a href="#how">How learning works</a><a href="#faq">Frequently asked questions</a></div>
+      <div><h4>Learning resources</h4><a href="#subjects">Subjects</a><a href="#tiers">Learning stages</a><a href="#how">The learning journey</a><a href="#faq">Registration information</a><a href="#faq">Student support</a></div>
+      <div><h4>School portals</h4><a href="#portals">Student portal</a><a href="#portals">Teacher portal</a><a href="#portals">New student enrolment</a><a href="#portals" data-action="student-login">Student sign in</a><a href="#portals" data-action="teacher-login">Teacher sign in</a></div>
+    </div><div class="footer-bottom"><span>© 2026 Sean Online School. All rights reserved.</span><div><a href="#faq">Privacy and account help</a><a href="#faq">Terms and policies</a><a href="#portals">Portal access</a></div></div></div></footer>
   </div>`;
   applyTheme("warm");
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
@@ -272,7 +289,7 @@ function feature(illustration,title,text){ return `<article class="feature-card"
 function auth(mode="register",loginRole="Student") {
   let role=loginRole;
   const roleLabel=role==="Teacher"?"Teacher":"Student";
-  app.innerHTML = `<div class="auth-wrap"><aside class="auth-side"><a class="brand" href="#landing" data-action="landing"><span class="brand-mark">S</span><span>Sean Online School</span></a><div class="auth-side-copy"><div class="eyebrow">Sean Online School</div><h1>${role==="Teacher"&&mode==="login"?"Welcome back, teacher.":"Grow with confidence."}</h1><p>${role==="Teacher"&&mode==="login"?"Sign in to manage your classes, lessons and student progress.":"Join engaging classes, build strong foundations and receive support from caring teachers."}</p></div><small>Copyright 2026 Sean Online School</small></aside><main class="auth-panel"><div class="auth-card"><button class="back-home" type="button" data-action="landing"><span aria-hidden="true">←</span> Back to home</button><div class="auth-eyebrow">${mode==="login"?roleLabel+" portal":"Student enrollment"}</div><h2>${mode==="login"?(role==="Teacher"?"Teacher sign in":"Student sign in"):"Create your student profile"}</h2><p class="auth-intro">${mode==="login"?(role==="Teacher"?"Use your approved teacher account to continue.":"Sign in with the account used for paid enrollment."):"One-time enrollment: ₦5,000. Your account is activated only after Paystack verifies payment."}</p>
+  app.innerHTML = `<div class="auth-wrap"><aside class="auth-side"><a class="brand" href="#landing" data-action="landing"><span class="brand-mark">S</span><span>Sean Online School</span></a><div class="auth-side-copy"><div class="eyebrow">Sean Online School</div><h1>${role==="Teacher"&&mode==="login"?"Welcome back, teacher.":"Grow with confidence."}</h1><p>${role==="Teacher"&&mode==="login"?"Sign in to manage your classes, lessons and student progress.":"Join engaging classes, build strong foundations and receive support from caring teachers."}</p></div><small>Copyright 2026 Sean Online School</small></aside><main class="auth-panel"><div class="auth-card"><button class="back-home" type="button" data-action="landing"><span class="back-home-icon" aria-hidden="true"></span> Back to home</button><div class="auth-eyebrow">${mode==="login"?roleLabel+" portal":"Student enrollment"}</div><h2>${mode==="login"?(role==="Teacher"?"Teacher sign in":"Student sign in"):"Create your student profile"}</h2><p class="auth-intro">${mode==="login"?(role==="Teacher"?"Use your approved teacher account to continue.":"Sign in with the account used for paid enrollment."):"One-time enrollment: ₦5,000. Your account is activated only after Paystack verifies payment."}</p>
   ${mode==="register"?`<div class="role-tabs"><button type="button" class="role-tab active" data-role="Student">Student</button><button type="button" class="role-tab" data-role="Teacher">Teacher</button></div>`:""}
   <form id="authForm"><div id="authFields"></div><button class="btn btn-primary auth-submit" type="submit">${mode==="login"?(role==="Teacher"?"Sign in to teacher portal":"Sign in to student portal"):"Continue to enrollment"}</button></form><p class="auth-switch">${mode==="login"?"Need a student account?":"Already have an account?"} <button class="text-button" data-action="${mode==="login"?"register":"student-login"}">${mode==="login"?"Create account":"Sign in"}</button></p></div></main></div>`;
   renderAuthFields(role,mode);
