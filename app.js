@@ -1348,7 +1348,7 @@ enhanceCustomSelects(document);
 
 function tutorApplication(){
   landingObserver?.disconnect();
-  app.innerHTML = \`
+  app.innerHTML = `
   <div class="shell public-site tutor-application-page">
     <header class="topbar"><div class="topbar-inner">
       <a class="brand" href="/" aria-label="Sean Online School home"><span class="brand-mark"><img class="school-logo" src="/assets/sean-school-logo.svg" alt="" /></span><span>Sean Online School</span></a>
@@ -1424,7 +1424,7 @@ function tutorApplication(){
       </section>
     </main>
     <footer class="tutor-page-footer"><span>© 2026 Sean Online School</span><a href="/">Return to the school homepage</a></footer>
-  </div>\`;
+  </div>`;
   applyTheme("warm");
   const form=$("#tutorApplicationForm");
   const slider=$("#tutorSalary");
