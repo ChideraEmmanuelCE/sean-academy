@@ -741,3 +741,34 @@ a { color:var(--black); text-decoration:none; }
   .hero-card.main,.hero-card.tip { animation:none !important; }
   .custom-select-popup { animation:none !important; }
 }
+
+
+/* Student dashboard: compact, readable subject progress card only. */
+.progress-panel { min-width:0; padding:22px; }
+.progress-panel .panel-head { margin:0; align-items:flex-start; }
+.progress-panel .panel-head h3 { margin:0; }
+.progress-panel-caption { margin:5px 0 0; color:var(--muted); font-size:12px; line-height:1.45; }
+.subject-progress-list { display:grid; gap:17px; margin-top:20px; }
+.subject-progress-item { min-width:0; padding:0 0 16px; border-bottom:1px solid var(--line); }
+.subject-progress-item:last-child { padding-bottom:0; border-bottom:0; }
+.subject-progress-top { display:flex; align-items:center; justify-content:space-between; gap:12px; min-width:0; }
+.subject-progress-top strong { min-width:0; color:var(--navy); font-size:14px; line-height:1.35; overflow-wrap:anywhere; }
+.subject-progress-value { flex:0 0 auto; color:var(--navy); font-size:12px; font-weight:800; white-space:nowrap; }
+.subject-progress-meta { margin-top:5px; color:var(--muted); font-size:11px; line-height:1.45; }
+.subject-progress-track { height:7px; margin-top:10px; overflow:hidden; border-radius:99px; background:var(--line); }
+.subject-progress-track span { display:block; height:100%; min-width:0; border-radius:inherit; background:var(--navy); transition:width .25s ease; }
+.teacher-match-section { margin-top:22px; padding-top:18px; border-top:1px solid var(--line); }
+.teacher-match-list { display:grid; gap:10px; margin-top:14px; }
+.teacher-match-row { display:flex; align-items:center; justify-content:space-between; gap:10px; min-width:0; padding:11px 12px; border:1px solid var(--line); border-radius:10px; background:var(--surface,transparent); }
+.teacher-match-copy { display:grid; gap:3px; min-width:0; }
+.teacher-match-copy strong { color:var(--navy); font-size:12px; line-height:1.35; overflow-wrap:anywhere; }
+.teacher-match-copy span { color:var(--muted); font-size:11px; line-height:1.4; overflow-wrap:anywhere; }
+.teacher-match-status { flex:0 0 auto; padding:5px 8px; border-radius:99px; font-size:10px; font-weight:800; white-space:nowrap; }
+.teacher-match-status.is-assigned { color:#236246; background:#e8f4ed; }
+.teacher-match-status.is-pending { color:#805d1d; background:#fbf2df; }
+.progress-panel-empty { margin:0; color:var(--muted); font-size:12px; line-height:1.55; }
+@media(max-width:600px) {
+  .progress-panel { padding:17px; }
+  .subject-progress-list { gap:15px; margin-top:16px; }
+  .teacher-match-row { padding:10px; }
+}
