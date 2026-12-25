@@ -206,6 +206,7 @@ function landing() {
     <div class="container"><section class="cta"><h2>Ready to begin a brighter learning journey?</h2><p>Student enrollment is ₦5,000 one time.</p><button class="btn" data-action="register">Get Started</button></section></div>
     <footer class="footer"><div class="container"><div class="footer-grid"><div><div class="brand" style="color:white"><span class="brand-mark" style="background:white;color:var(--navy)">S</span><span>Sean Online School</span></div><p>Hybrid learning for growing minds.</p></div><div><h4>Explore</h4><a href="#subjects">Subjects</a><a href="#how">How it works</a></div><div><h4>Account</h4><a href="#" data-action="login">Sign in</a><a href="#" data-action="register">Register</a></div><div><h4>Teacher</h4><a href="#" data-action="login">Teacher sign in</a></div></div><div class="copyright">© 2026 Sean Online School</div></div></footer>
   </div>`;
+  applyTheme(store.get("sean_school_theme","sunshine"));
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     landingObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
