@@ -23,7 +23,7 @@ module.exports=async function(req,res){
       return c.fail(res,400,"Complete your contact details and qualifications.");
     if(!Number.isFinite(experience_years)||experience_years<0||experience_years>60)
       return c.fail(res,400,"Enter a valid number of years of teaching experience.");
-    if(!subjects.length||subjects.length>8||!age_groups.length||age_groups.some(x=>!["Ages 5–8","Ages 9–12","Ages 13–16"].includes(x)))
+    if(!subjects.length||subjects.length>2||subjects.some(subject=>!["Mathematics","English Language"].includes(subject))||!age_groups.length||age_groups.some(x=>!["Ages 5–8","Ages 9–12","Ages 13–16"].includes(x)))
       return c.fail(res,400,"Choose the subjects and age groups you can teach.");
     if(!teaching_formats.length||teaching_formats.some(x=>!["Live one-to-one lessons","Small-group lessons","Recorded lessons","Assignments and feedback"].includes(x)))
       return c.fail(res,400,"Choose at least one teaching format.");
