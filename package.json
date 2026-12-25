@@ -1,0 +1,13 @@
+{
+  "name": "sean-online-school",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "node scripts/build.js",
+    "test": "node --test"
+  }
+}

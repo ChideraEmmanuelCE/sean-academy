@@ -1,0 +1,1283 @@
+const $ = (s, r=document) => r.querySelector(s);
+const app = $("#app");
+
+const store = {
+  get: (key, fallback) => { try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch { return fallback; } },
+  set: (key, value) => localStorage.setItem(key, JSON.stringify(value))
+};
+
+const state = {
+  user: null,
+  pendingStudent: null,
+  pendingPassword: "",
+  registrationIdempotencyKey: store.get("sean_registration_key", ""),
+  registrationEmail: store.get("sean_registration_email", ""),
+  registrationSubjects: store.get("sean_registration_subjects", []),
+  paymentReference: "",
+  sessionChecked: false,
+  tier: "Junior",
+  studentData: null,
+  teacherData: null,
+  operationsData: null,
+  attendanceClassId: "",
+  attendanceSelections: {},
+  mode: store.get("sean_teacher_mode", "OFFLINE"),
+  online: navigator.onLine
+};
+
+let lessons = [];
+let landingObserver;
+
+function escapeHTML(value){
+  return String(value??"").replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[char]));
+}
+
+async function apiRequest(path,options={}){
+  const response=await fetch(path,{credentials:"same-origin",...options,headers:{"Content-Type":"application/json",...(options.headers||{})}});
+  const payload=await response.json().catch(()=>({}));
+  if(!response.ok){
+    const error=new Error(payload.error||"The request could not be completed.");
+    error.status=response.status;
+    throw error;
+  }
+  return payload;
+}
+
+async function loadStudentData(){
+  const data=await apiRequest("/api/student/data");
+  state.studentData=data;
+  lessons=data.lessons||[];
+  return data;
+}
+
+async function loadTeacherData(){
+  const data=await apiRequest("/api/teacher/data");
+  state.teacherData=data;
+  return data;
+}
+
+async function loadOperationsData(){
+  const data=await apiRequest("/api/operations/data");
+  state.operationsData=data;
+  return data;
+}
+
+function formatDate(value,options={dateStyle:"medium",timeStyle:"short"}){
+  const date=new Date(value);
+  return Number.isNaN(date.getTime())?"Schedule pending":date.toLocaleString("en-NG",options);
+}
+
+function assignmentRecords(){
+  const data=state.studentData||{};
+  return (data.assignments||[]).map(item=>{
+    const submission=(data.submissions||[]).find(row=>row.assignment_id===item.id);
+    const grade=submission&&(data.grades||[]).find(row=>row.submission_id===submission.id);
+    return {...item,submission,grade,status:grade?"Graded":submission?"Submitted":"Pending"};
+  });
+}
+
+function toast(message) {
+  const el=document.createElement("div"); el.className="toast"; el.textContent=message; document.body.appendChild(el);
+  setTimeout(()=>el.remove(),3000);
+}
+
+function icon(name) {
+  const paths={
+    home:'<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+    book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22z"/><path d="M4 5.5V22m4-15h8"/>',
+    tasks:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="m8 12 2.5 2.5L16 9"/>',
+    chart:'<path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 5-6"/>',
+    chat:'<path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2v-6.5A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/>',
+    class:'<rect x="3" y="4" width="18" height="17" rx="2"/><path d="M8 2v4m8-4v4M3 9h18m-13 4h3m-3 4h7"/>',
+    content:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m10 8 6 4-6 4z"/>',
+    sync:'<path d="M20 7v5h-5M4 17v-5h5"/><path d="M5.5 9A7 7 0 0 1 18 6l2 2M4 16l2 2a7 7 0 0 0 12.5-3"/>',
+    settings:'<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.2 1-1.6 2.8-1.5-.6a8 8 0 0 1-1.7 1l-.2 1.6h-3.2l-.2-1.6a8 8 0 0 1-1.7-1l-1.5.6-1.6-2.8 1.2-1a7 7 0 0 1 0-2l-1.2-1 1.6-2.8 1.5.6a8 8 0 0 1 1.7-1l.2-1.6h3.2l.2 1.6a8 8 0 0 1 1.7 1l1.5-.6 1.6 2.8-1.2 1a7 7 0 0 1 0 2Z"/>',
+    logout:'<path d="M10 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5"/><path d="M14 8l4 4-4 4m4-4H8"/>'
+  };
+  return `<svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="var(--navy)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${paths[name]||'<circle cx="12" cy="12" r="8"/>'}</svg>`;
+}
+
+function characterIllustration(kind="learner"){
+  const students={
+    video:{
+      hair:'<path d="M20 43c-4-18 5-31 19-31 15 0 23 12 18 29l-5-5-2-8-6 7-6-7-7 8-8-2Z" fill="var(--navy)"/>',
+      prop:'<path d="M18 42a19 21 0 0 1 38 0" fill="none" stroke="var(--navy)" stroke-width="4"/><rect x="17" y="39" width="7" height="14" rx="3" fill="var(--white)" stroke="var(--navy)" stroke-width="2"/><rect x="50" y="39" width="7" height="14" rx="3" fill="var(--white)" stroke="var(--navy)" stroke-width="2"/><path d="M52 72 64 58" stroke="var(--navy)" stroke-width="5" stroke-linecap="round"/><rect x="65" y="22" width="29" height="24" rx="4" fill="var(--white)" stroke="var(--navy)" stroke-width="2.5"/><path d="M76 28v12l10-6z" fill="var(--yellow)" stroke="var(--navy)" stroke-width="2"/>'
+    },
+    practice:{
+      hair:'<path d="M21 44c-3-17 5-30 19-30 14 0 22 10 19 29l-5-5-2-8-7 7-6-7-7 8-8-2Z" fill="var(--navy)"/><circle cx="56" cy="18" r="7" fill="var(--yellow)" stroke="var(--navy)" stroke-width="2.5"/>',
+      prop:'<path d="M51 71 65 54" stroke="var(--navy)" stroke-width="5" stroke-linecap="round"/><rect x="66" y="26" width="27" height="39" rx="4" fill="var(--white)" stroke="var(--navy)" stroke-width="2.5"/><path d="M72 36h14m-14 8h8m-8 8h5" stroke="var(--navy)" stroke-width="2" stroke-linecap="round"/><path d="m80 56 3 3 6-7" fill="none" stroke="var(--navy)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
+    },
+    teacher:{
+      hair:'<path d="M19 43c-4-20 6-32 21-32 14 0 23 12 18 31l-6-5-3-11c-8 8-17 12-30 12Z" fill="var(--navy)"/><path d="M27 44h10m5 0h10m-15 0 5 0" fill="none" stroke="var(--navy)" stroke-width="2.5"/>',
+      prop:'<path d="M53 67 65 49" stroke="var(--navy)" stroke-width="5" stroke-linecap="round"/><path d="M69 17h23a4 4 0 0 1 4 4v16a4 4 0 0 1-4 4h-8l-7 6v-6h-8a4 4 0 0 1-4-4V21a4 4 0 0 1 4-4Z" fill="var(--white)" stroke="var(--navy)" stroke-width="2.5"/><path d="M74 27h13m-13 6h8" stroke="var(--navy)" stroke-width="2" stroke-linecap="round"/>'
+    },
+    progress:{
+      hair:'<path d="M21 43c-2-18 6-29 20-29 13 0 22 10 18 27l-6-4-4-8-7 7-7-7-7 8-7-2Z" fill="var(--navy)"/>',
+      prop:'<path d="m53 70 11-20" stroke="var(--navy)" stroke-width="5" stroke-linecap="round"/><path d="M67 69V52h7v17m4 0V40h7v29m4 0V27h7v42" fill="var(--white)" stroke="var(--navy)" stroke-width="2.5" stroke-linejoin="round"/><path d="m68 35 8-7 6 3 9-10" fill="none" stroke="var(--navy)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
+    },
+    offline:{
+      hair:'<path d="M18 44c-4-19 6-32 22-32 14 0 22 12 18 31l-7-5-2-10-7 7-7-7-8 9-8-2Z" fill="var(--navy)"/><path d="M54 33c11 4 10 19 2 24" fill="none" stroke="var(--navy)" stroke-width="3"/>',
+      prop:'<path d="M49 68 65 61" stroke="var(--navy)" stroke-width="5" stroke-linecap="round"/><path d="M62 57c10-4 19-4 30 0v22c-11-4-20-4-30 0-10-4-18-4-28 0V57c10-4 18-4 28 0Z" fill="var(--white)" stroke="var(--navy)" stroke-width="2.5" stroke-linejoin="round"/><path d="M62 58v20m-20-14 12 2m18-2 12-2" stroke="var(--navy)" stroke-width="2"/>'
+    },
+    mathematics:{
+      hair:'<path d="M20 43c-3-17 5-30 20-30 14 0 22 10 19 29l-6-5-3-9-6 7-7-7-7 8-8-2Z" fill="var(--navy)"/>',
+      prop:'<path d="M51 72 63 58" stroke="var(--navy)" stroke-width="5" stroke-linecap="round"/><rect x="67" y="25" width="27" height="42" rx="4" fill="var(--white)" stroke="var(--navy)" stroke-width="2.5"/><rect x="72" y="31" width="17" height="8" rx="1" fill="var(--yellow)" stroke="var(--navy)" stroke-width="1.5"/><circle cx="75" cy="47" r="2" fill="var(--navy)"/><circle cx="83" cy="47" r="2" fill="var(--navy)"/><circle cx="75" cy="55" r="2" fill="var(--navy)"/><circle cx="83" cy="55" r="2" fill="var(--navy)"/>'
+    },
+    reading:{
+      hair:'<path d="M20 44c-3-18 6-31 20-31 14 0 22 11 18 29l-6-4-3-10-6 7-7-7-7 8-8-2Z" fill="var(--navy)"/>',
+      prop:'<path d="M55 68 66 59" stroke="var(--navy)" stroke-width="5" stroke-linecap="round"/><path d="M63 56c10-4 19-4 30 0v23c-11-4-20-4-30 0-10-4-18-4-28 0V56c10-4 18-4 28 0Z" fill="var(--white)" stroke="var(--navy)" stroke-width="2.5" stroke-linejoin="round"/><path d="M63 57v21m-19-14 12 2m14-2 15-2" stroke="var(--navy)" stroke-width="2"/>'
+    },
+    junior:{
+      hair:'<path d="M20 44c-3-17 5-30 20-30 14 0 22 11 18 28l-6-5-2-8-6 7-6-7-7 8-8-2Z" fill="var(--navy)"/>',
+      prop:'<path d="M51 70 65 58" stroke="var(--navy)" stroke-width="5" stroke-linecap="round"/><path d="m78 25 3 8 8 1-6 5 2 8-7-4-7 4 2-8-6-5 8-1z" fill="var(--white)" stroke="var(--navy)" stroke-width="2"/>'
+    },
+    intermediate:{
+      hair:'<path d="M19 43c-3-19 6-31 21-31 15 0 23 12 18 31l-5-4-4-10c-7 7-17 11-30 11Z" fill="var(--navy)"/>',
+      prop:'<path d="M50 71 64 58" stroke="var(--navy)" stroke-width="5" stroke-linecap="round"/><rect x="68" y="27" width="25" height="34" rx="3" fill="var(--white)" stroke="var(--navy)" stroke-width="2.5"/><path d="M74 36h13m-13 7h13m-13 7h8" stroke="var(--navy)" stroke-width="2" stroke-linecap="round"/>'
+    },
+    senior:{
+      hair:'<path d="M18 44c-4-20 6-32 22-32 15 0 23 11 18 30-4-2-7-6-9-12-8 8-18 12-31 14Z" fill="var(--navy)"/>',
+      prop:'<path d="M50 71 65 57" stroke="var(--navy)" stroke-width="5" stroke-linecap="round"/><path d="M69 27h23v36H69z" fill="var(--white)" stroke="var(--navy)" stroke-width="2.5"/><path d="M75 36h11m-11 7h11m-11 7h8" stroke="var(--navy)" stroke-width="2" stroke-linecap="round"/>'
+    },
+    success:{
+      hair:'<path d="M20 43c-3-17 5-30 20-30 14 0 22 11 18 28l-6-5-2-8-6 7-6-7-7 8-8-2Z" fill="var(--navy)"/>',
+      prop:'<path d="M50 70 65 54" stroke="var(--navy)" stroke-width="5" stroke-linecap="round"/><rect x="68" y="24" width="27" height="38" rx="4" fill="var(--white)" stroke="var(--navy)" stroke-width="2.5"/><path d="m74 43 5 5 10-12" fill="none" stroke="var(--navy)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>'
+    },
+    review:{
+      hair:'<path d="M19 43c-4-19 6-31 21-31 15 0 23 12 18 30l-6-5-3-9-7 8-7-7-7 8-8-2Z" fill="var(--navy)"/>',
+      prop:'<path d="M50 70 64 56" stroke="var(--navy)" stroke-width="5" stroke-linecap="round"/><rect x="68" y="24" width="27" height="39" rx="4" fill="var(--white)" stroke="var(--navy)" stroke-width="2.5"/><path d="M74 34h14m-14 7h14m-14 7h10" stroke="var(--navy)" stroke-width="2" stroke-linecap="round"/>'
+    }
+  };
+  if(kind==="tiers"){
+    return `<svg class="character-illustration" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="47" fill="var(--yellow)" opacity=".38"/><path d="M7 91c1-12 7-19 16-19s15 7 16 19m6 0c1-18 8-27 18-27s17 9 18 27m2 0c1-12 6-19 14-19s13 7 14 19" fill="var(--navy)" stroke="var(--navy)" stroke-width="2"/><circle cx="23" cy="53" r="12" fill="var(--yellow)" stroke="var(--navy)" stroke-width="2"/><circle cx="56" cy="42" r="15" fill="var(--yellow)" stroke="var(--navy)" stroke-width="2"/><circle cx="86" cy="53" r="12" fill="var(--yellow)" stroke="var(--navy)" stroke-width="2"/><path d="M11 52c-1-10 4-16 12-16s13 6 12 16l-6-4-6-5-6 5zm31-10c-1-12 5-20 14-20s16 8 14 20l-7-5-7-7-8 7zm32 10c-1-10 4-16 12-16s13 6 12 16l-7-4-5-5-6 5z" fill="var(--navy)"/><circle cx="19" cy="54" r="1.5" fill="var(--black)"/><circle cx="27" cy="54" r="1.5" fill="var(--black)"/><circle cx="51" cy="43" r="1.7" fill="var(--black)"/><circle cx="61" cy="43" r="1.7" fill="var(--black)"/><circle cx="82" cy="54" r="1.5" fill="var(--black)"/><circle cx="90" cy="54" r="1.5" fill="var(--black)"/><path d="M20 59c2 2 4 2 6 0m26-8c3 3 7 3 9 0m25 8c2 2 4 2 6 0" fill="none" stroke="var(--black)" stroke-width="1.6" stroke-linecap="round"/></svg>`;
+  }
+  const person=students[kind]||students.video;
+  const glasses=kind==="teacher"?'<rect x="25" y="37" width="12" height="8" rx="3" fill="none" stroke="var(--navy)" stroke-width="2"/><rect x="40" y="37" width="12" height="8" rx="3" fill="none" stroke="var(--navy)" stroke-width="2"/><path d="M37 40h3" stroke="var(--navy)" stroke-width="2"/>':"";
+  return `<svg class="character-illustration" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><circle cx="50" cy="50" r="47" fill="var(--yellow)" opacity=".38"/><ellipse cx="39" cy="92" rx="27" ry="4" fill="var(--navy)" opacity=".16"/><path d="M11 91c2-20 12-30 28-30s26 10 28 30" fill="var(--navy)" stroke="var(--navy)" stroke-width="2"/><path d="M29 59v10l10 8 10-8V59" fill="var(--white)" stroke="var(--navy)" stroke-width="2"/><circle cx="23" cy="43" r="5" fill="var(--yellow)" stroke="var(--navy)" stroke-width="2"/><circle cx="55" cy="43" r="5" fill="var(--yellow)" stroke="var(--navy)" stroke-width="2"/><ellipse cx="39" cy="42" rx="16" ry="20" fill="var(--yellow)" stroke="var(--navy)" stroke-width="2.5"/>${person.hair}<circle cx="33" cy="44" r="1.8" fill="var(--black)"/><circle cx="45" cy="44" r="1.8" fill="var(--black)"/><path d="M34 51c3 3 7 3 10 0" fill="none" stroke="var(--black)" stroke-width="1.7" stroke-linecap="round"/>${glasses}${person.prop}</svg>`;
+}
+
+function landing() {
+  landingObserver?.disconnect();
+  app.innerHTML = `
+  <div class="shell">
+    <header class="topbar"><div class="topbar-inner">
+      <a class="brand" href="#"><span class="brand-mark">S</span><span>Sean Online School</span></a>
+      <nav class="nav-links" id="navLinks"><a href="#about">About</a><a href="#subjects">Subjects</a><a href="#how">How It Works</a><a href="#faq">Contact</a><button class="btn btn-outline" data-action="login">Sign In</button><button class="btn btn-primary" data-action="register">Get Started</button></nav>
+      <button class="menu-btn" data-action="menu" aria-label="Open navigation" aria-expanded="false"><span class="burger-icon"><i></i><i></i><i></i></span></button>
+    </div></header>
+    <section class="hero"><div class="container hero-inner">
+      <div><div class="eyebrow">Learning made joyful</div><h1>Discover the <span>joy of learning.</span></h1><p>Explore Mathematics and English Language through engaging lessons, interactive quizzes, and supportive teachers.</p><div class="enrollment-price"><span>Student enrollment · one time</span><strong>₦5,000</strong></div><div class="hero-actions"><button class="btn btn-primary" data-action="register">Get Started →</button><a class="btn btn-outline" href="#subjects">Explore courses</a></div></div>
+      <div class="hero-art"><div class="orbit"></div><div class="hero-card main"><div class="lesson-art">Δ × 8</div><h3 style="margin:14px 0 4px">Place Value Adventure</h3><small>Mathematics · Junior</small><div class="mini-progress"><span style="width:72%"></span></div></div><div class="hero-card tip"><strong>Today's takeaway</strong><p>Every digit has a place—and a purpose.</p></div></div>
+    </div></section>
+    <section class="section" id="about"><div class="container"><div class="section-head"><div class="eyebrow">Why Sean School</div><h2>Learning that grows with every child</h2><p>A supportive online and offline experience built for curious young minds.</p></div><div class="feature-grid">
+      ${feature("video","YouTube video lessons","Teachers can add videos that play inside each lesson, with a direct YouTube link too.")}${feature("practice","Interactive practice","Immediate quiz feedback builds confidence and mastery.")}${feature("teacher","Teacher support","Ask questions and receive meaningful help from teachers.")}${feature("progress","Visible progress","Simple dashboards make growth easy to understand.")}${feature("tiers","Age-adaptive learning","Content is tailored for Junior, Intermediate, and Senior learners.")}${feature("offline","Offline ready","Teachers can keep learning records working without internet.")}</div></div></section>
+    <section class="section alt" id="subjects"><div class="container"><div class="section-head"><div class="eyebrow">Our subjects</div><h2>Build strong foundations</h2></div><div class="subject-grid">
+      <article class="subject-card math"><div class="character-icon">${characterIllustration("mathematics")}</div><h3>Mathematics</h3><p>From number sense to algebra, geometry and quantitative reasoning.</p><a href="#how" class="text-button">Explore maths →</a></article>
+      <article class="subject-card english"><div class="character-icon">${characterIllustration("reading")}</div><h3>English Language</h3><p>Grammar, reading, vocabulary and confident composition skills.</p><a href="#how" class="text-button">Explore English →</a></article>
+      <article class="subject-card"><div class="character-icon">${characterIllustration("tiers")}</div><h3>Three learning tiers</h3><p>Purpose-built experiences for ages 5–8, 9–12 and 13–16.</p><a href="#how" class="text-button">View age groups →</a></article>
+    </div></div></section>
+    <section class="section" id="how"><div class="container"><div class="section-head"><div class="eyebrow">How learning works</div><h2>A simple path to progress</h2></div><div class="steps-grid">
+      <article class="step-card"><div class="step-number">01</div><h3>Learn</h3><p>Watch structured video explanations at your own pace.</p></article><article class="step-card"><div class="step-number">02</div><h3>Practise</h3><p>Complete quick checks and receive immediate feedback.</p></article><article class="step-card"><div class="step-number">03</div><h3>Grow</h3><p>Submit assignments and track teacher-graded progress.</p></article></div></div></section>
+    <section class="section alt"><div class="container"><div class="tier-grid"><article class="tier-card junior"><div class="character-icon">${characterIllustration("junior")}</div><h3>Junior</h3><p>Ages 5–8 · Large interactions, guided phonics and foundational numeracy.</p></article><article class="tier-card intermediate"><div class="character-icon">${characterIllustration("intermediate")}</div><h3>Intermediate</h3><p>Ages 9–12 · Structured fractions, grammar and clear writing foundations.</p></article><article class="tier-card senior"><div class="character-icon">${characterIllustration("senior")}</div><h3>Senior</h3><p>Ages 13–16 · Mature academic content across algebra and literary evaluation.</p></article></div></div></section>
+    <section class="section" id="faq"><div class="container"><div class="section-head"><div class="eyebrow">Questions</div><h2>Frequently asked</h2></div><div class="faq"><details class="faq-item"><summary>How much is registration?</summary><p>The student registration fee is ₦5,000 for one-time enrollment.</p></details><details class="faq-item"><summary>Can learning continue offline?</summary><p>Teachers can save attendance, lesson notes and classes offline. Eligible learning resources must also be cached explicitly.</p></details><details class="faq-item"><summary>Who can register?</summary><p>Students can create profiles and enroll in the learning programme.</p></details></div></div></section>
+    <div class="container"><section class="cta"><h2>Ready to begin a brighter learning journey?</h2><p>Student enrollment is ₦5,000 one time.</p><button class="btn" data-action="register">Get Started</button></section></div>
+    <footer class="footer"><div class="container"><div class="footer-grid"><div><div class="brand" style="color:white"><span class="brand-mark" style="background:white;color:var(--navy)">S</span><span>Sean Online School</span></div><p>Hybrid learning for growing minds.</p></div><div><h4>Explore</h4><a href="#subjects">Subjects</a><a href="#how">How it works</a></div><div><h4>Account</h4><a href="#" data-action="login">Sign in</a><a href="#" data-action="register">Register</a></div><div><h4>Teacher</h4><a href="#" data-action="login">Teacher sign in</a></div></div><div class="copyright">© 2026 Sean Online School</div></div></footer>
+  </div>`;
+  if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    landingObserver = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add("is-visible");
+        landingObserver.unobserve(entry.target);
+      });
+    }, { threshold: 0.12, rootMargin: "0px 0px -24px 0px" });
+    app.querySelectorAll(".hero-inner > div, .section-head, .feature-card, .subject-card, .step-card, .tier-card, .faq-item, .cta")
+      .forEach((element, index) => {
+        element.classList.add("reveal-on-scroll");
+        element.style.setProperty("--reveal-delay", `${index % 3 * 85}ms`);
+        landingObserver.observe(element);
+      });
+  }
+}
+
+function feature(illustration,title,text){ return `<article class="feature-card"><div class="character-icon">${characterIllustration(illustration)}</div><h3>${title}</h3><p>${text}</p></article>`; }
+
+function auth(mode="register") {
+  app.innerHTML = `<div class="auth-wrap"><aside class="auth-side"><a class="brand" href="#landing" style="color:white"><span class="brand-mark" style="background:white;color:var(--navy)">S</span><span>Sean Online School</span></a><div><div class="eyebrow">Every learner belongs</div><h1>Grow with confidence.</h1><p>Join engaging classes, build strong foundations and receive support from caring teachers.</p></div><small>© 2026 Sean Online School</small></aside><main class="auth-panel"><div class="auth-card"><button class="text-button" data-action="landing">← Back to home</button><h2>${mode==="login"?"Welcome back":"Create your student profile"}</h2><p style="color:var(--muted)">${mode==="login"?"Sign in with the account used for paid enrollment.":"One-time enrollment: ₦5,000. Your account is activated only after Paystack verifies payment."}</p>
+  ${mode==="register"?`<div class="role-tabs"><button type="button" class="role-tab active" data-role="Student">Student</button><button type="button" class="role-tab" data-role="Teacher">Teacher</button></div>`:""}
+  <form id="authForm"><div id="authFields"></div><button class="btn btn-primary" style="width:100%;margin-top:8px" type="submit">${mode==="login"?"Sign In":"Continue to enrollment"}</button></form><p style="text-align:center;color:var(--muted);font-size:13px">${mode==="login"?"New here?":"Already have an account?"} <button class="text-button" data-action="${mode==="login"?"register":"login"}">${mode==="login"?"Create account":"Sign in"}</button></p></div></main></div>`;
+  let role="Student";
+  renderAuthFields(role,mode);
+  document.querySelectorAll("[data-role]").forEach(tab=>tab.addEventListener("click",()=>{
+    document.querySelectorAll("[data-role]").forEach(item=>item.classList.remove("active"));
+    tab.classList.add("active");
+    role=tab.dataset.role;
+    renderAuthFields(role,mode);
+  }));
+  $("#authForm").addEventListener("submit",async e=>{
+    e.preventDefault();
+    const fd=new FormData(e.target);
+    const email=String(fd.get("email")||"").trim();
+    if(mode==="login"){
+      const button=e.submitter;
+      button.disabled=true;
+      button.textContent="Signing in…";
+      try{
+        const result=await apiRequest("/api/auth/login",{method:"POST",body:JSON.stringify({email,password:String(fd.get("password")||"")})});
+        if(result.role==="Student"){
+          const data=await loadStudentData();
+          state.user={role:result.role,...data.profile};
+          student("dashboard");
+        }else if(result.role==="Teacher"){
+          const data=await loadTeacherData();
+          state.user={role:result.role,...data.profile,email:result.profile.email||""};
+          teacher("overview");
+        }else{
+          await loadOperationsData();
+          state.user={role:result.role,...result.profile};
+          operations();
+        }
+      }catch(error){
+        toast(error.message);
+        button.disabled=false;
+        button.textContent="Sign In";
+      }
+    } else if(role==="Teacher"){
+      const subjects=fd.getAll("subjects").map(value=>String(value));
+      const button=e.submitter;
+      button.disabled=true;
+      button.textContent="Creating teacher profile…";
+      try{
+        const result=await apiRequest("/api/teacher/register",{method:"POST",body:JSON.stringify({
+          name:String(fd.get("name")||"").trim(),
+          email,
+          password:String(fd.get("password")||""),
+          subjects,
+          capacity:Number(fd.get("capacity")||30)
+        })});
+        app.innerHTML=`<main class="auth-panel"><div class="auth-card"><h2>Teacher profile created</h2><p>${escapeHTML(result.message)}</p><button class="btn btn-primary" data-action="login">Continue to sign in</button></div></main>`;
+      }catch(error){
+        toast(error.message);
+        button.disabled=false;
+        button.textContent="Create teacher profile";
+      }
+    } else {
+      const age=Number(fd.get("age"));
+      if(!Number.isInteger(age)||age<5||age>16){toast("Enter a valid age from 5 to 16");return}
+      if(age<=12&&(String(fd.get("guardian")||"").trim()===""||String(fd.get("guardianContact")||"").trim()==="")){
+        toast("A guardian name and contact are required for students aged 5–12");
+        return;
+      }
+      const subjects=fd.getAll("subjects").map(value=>String(value)).sort();
+      if(!subjects.length){toast("Choose at least one learning subject");return}
+      state.pendingStudent={
+        name:String(fd.get("name")).trim(),
+        email,
+        age,
+        tier:ageTier(age),
+        subjects,
+        guardian:String(fd.get("guardian")||"").trim(),
+        guardianContact:String(fd.get("guardianContact")||"").trim(),
+        school:String(fd.get("school")||"").trim()
+      };
+      state.pendingPassword=String(fd.get("password")||"");
+      if(!state.registrationIdempotencyKey||state.registrationEmail!==email.toLowerCase()||
+          JSON.stringify([...(state.registrationSubjects||[])].sort())!==JSON.stringify(subjects)){
+        state.registrationIdempotencyKey=crypto.randomUUID();
+        state.registrationEmail=email.toLowerCase();
+        state.registrationSubjects=subjects;
+        store.set("sean_registration_key",state.registrationIdempotencyKey);
+        store.set("sean_registration_email",state.registrationEmail);
+        store.set("sean_registration_subjects",subjects);
+      }
+      checkout();
+    }
+  });
+}
+
+function subjectChoiceField(legend,hint){
+  return `<fieldset class="field subject-choice"><legend>${legend}</legend><p class="subject-choice-help">${hint}</p><label class="subject-option"><input type="checkbox" name="subjects" value="Mathematics"><span>Mathematics</span></label><label class="subject-option"><input type="checkbox" name="subjects" value="English Language"><span>English Language</span></label></fieldset>`;
+}
+
+function renderAuthFields(role,mode){
+  $("#authFields").innerHTML = mode==="login"
+    ? `<div class="field"><label>Email address</label><input name="email" type="email" required placeholder="you@example.com"></div><div class="field"><label>Password</label><input name="password" type="password" required minlength="8" placeholder="Enter password"></div>`
+    : role==="Teacher"
+      ? `<div class="field"><label>Full name</label><input name="name" required maxlength="120" placeholder="Teacher full name"></div><div class="field"><label>Email address</label><input name="email" type="email" required maxlength="254" placeholder="teacher@school.com"></div>${subjectChoiceField("Teaching subjects","Select the subjects you are qualified to teach.")}<div class="field"><label>Maximum student capacity</label><input name="capacity" type="number" min="1" max="500" value="30"></div><div class="field"><label>Password</label><input name="password" type="password" required minlength="8" maxlength="72" placeholder="At least 8 characters"></div>`
+      : `<div class="field"><label>Full name</label><input name="name" required maxlength="120" placeholder="Student full name"></div><div class="field"><label>Email address</label><input name="email" type="email" required maxlength="254" placeholder="student@email.com"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label>Age</label><input name="age" type="number" min="5" max="16" required placeholder="Age 5–16"></div><div class="field"><label>School (optional)</label><input name="school" maxlength="160" placeholder="School name"></div></div>${subjectChoiceField("Choose learning subjects","Select at least one subject. You can choose both.")}<div class="field"><label>Parent or guardian name (ages 5–12)</label><input name="guardian" maxlength="120" placeholder="Guardian name"></div><div class="field"><label>Guardian contact (ages 5–12)</label><input name="guardianContact" maxlength="160" type="text" placeholder="Phone or email"></div><div class="field"><label>Password</label><input name="password" type="password" required minlength="8" maxlength="72" placeholder="At least 8 characters"></div>`;
+}
+
+function ageTier(age){ if(age<=8) return "Junior"; if(age<=12) return "Intermediate"; return "Senior"; }
+
+function checkout(){
+  const s=state.pendingStudent;
+  if(!s||!state.pendingPassword){
+    app.innerHTML=`<main class="auth-panel"><div class="auth-card"><h2>Continue enrollment</h2><p>For your safety, restart registration to continue. Your password is never saved in the browser.</p><button class="btn btn-primary" data-action="register">Return to registration</button></div></main>`;
+    return;
+  }
+  app.innerHTML=`<div class="auth-wrap"><aside class="auth-side"><a class="brand" href="#landing" style="color:white"><span class="brand-mark" style="background:white;color:var(--navy)">S</span><span>Sean Online School</span></a><div><div class="eyebrow">Student enrollment</div><h1>Almost ready to learn.</h1><p>Your profile is ready. Continue to Paystack's secure hosted checkout to pay the one-time registration fee.</p></div></aside><main class="auth-panel"><div class="auth-card"><button class="text-button" data-action="register">← Back</button><h2>Review enrollment</h2><div class="payment-summary"><div style="display:flex;justify-content:space-between"><span>One-time enrollment</span><strong>₦5,000</strong></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><small>Student</small><div><strong>${escapeHTML(s.name)}</strong></div><small>${escapeHTML(s.email)} · ${escapeHTML(s.tier)} learner</small><small>Subjects: ${escapeHTML(s.subjects.join(", "))}</small></div><div class="demo-box"><strong>Paystack test checkout</strong><br>Test mode only. Your student account remains locked until the server verifies the exact ₦5,000 NGN payment.</div><button class="btn btn-primary" id="payBtn" style="width:100%">Continue to secure payment</button></div></main></div>`;
+  $("#payBtn").onclick=async()=>{
+    const button=$("#payBtn");
+    button.disabled=true;
+    button.textContent="Connecting to Paystack…";
+    try{
+      const result=await apiRequest("/api/paystack/initialize",{method:"POST",body:JSON.stringify({...s,password:state.pendingPassword,idempotencyKey:state.registrationIdempotencyKey})});
+      window.location.assign(result.authorizationUrl);
+    }catch(error){
+      toast(error.message);
+      button.disabled=false;
+      button.textContent="Retry secure payment";
+    }
+  };
+}
+
+async function paymentCallback(retryReference=""){
+  const params=new URLSearchParams(location.search);
+  const reference=retryReference||params.get("reference")||params.get("trxref")||"";
+  state.paymentReference=reference;
+  history.replaceState(null,"",location.pathname);
+  app.innerHTML=`<main class="auth-panel"><div class="auth-card"><h2>Verifying your payment</h2><p>We are checking your payment securely with Paystack. Please keep this page open.</p></div></main>`;
+  try{
+    if(!reference) throw new Error("Paystack did not return a payment reference. If you paid, contact the school before trying again.");
+    await apiRequest("/api/paystack/verify",{method:"POST",body:JSON.stringify({reference})});
+    store.set("sean_registration_key","");
+    store.set("sean_registration_email","");
+    store.set("sean_registration_subjects",[]);
+    state.registrationIdempotencyKey="";
+    state.registrationEmail="";
+    state.registrationSubjects=[];
+    state.paymentReference="";
+    state.pendingStudent=null;
+    state.pendingPassword="";
+    app.innerHTML=`<main class="auth-panel"><div class="auth-card"><div class="character-icon">${characterIllustration("success")}</div><h2>Payment verified</h2><p>Your enrollment is active. Sign in with the email and password you registered to open your student dashboard.</p><button class="btn btn-primary" data-action="login">Sign in to your account</button></div></main>`;
+  }catch(error){
+    app.innerHTML=`<main class="auth-panel"><div class="auth-card"><div class="character-icon">${characterIllustration("review")}</div><h2>Payment not verified yet</h2><p>${escapeHTML(error.message)}</p>${reference?`<p>Paystack reference: <strong>${escapeHTML(reference)}</strong></p><button class="btn btn-outline" data-action="verify-payment">Retry verification</button>`:""}<p>If your bank confirms a charge, do not pay again. Contact the school with your Paystack reference.</p><button class="btn btn-outline" data-action="login">Sign in / check enrollment</button></div></main>`;
+  }
+}
+
+function appShell(role, page, content){
+  const nav = role==="Teacher"
+    ? [{id:"overview",label:"Overview",icon:"home"},{id:"classes",label:"Classes",icon:"class"},{id:"attendance",label:"Attendance",icon:"tasks"},{id:"lessons",label:"Lessons",icon:"content"},{id:"assignments",label:"Assignments",icon:"tasks"},{id:"questions",label:"Student Q&A",icon:"chat"},{id:"grading",label:"Grading",icon:"chart"}]
+    : role==="Operations"
+      ? [{id:"teachers",label:"Teacher approvals",icon:"home"},{id:"assignments",label:"Teacher assignments",icon:"class"}]
+      : [{id:"dashboard",label:"Home",icon:"home"},{id:"curriculum",label:"My Lessons",icon:"book"},{id:"assignments",label:"Assignments",icon:"tasks"},{id:"grades",label:"Grades",icon:"chart"},{id:"messages",label:"Ask a Teacher",icon:"chat"},{id:"profile",label:"My Profile",icon:"settings"}];
+  const pageTitle=role==="Teacher"?"Teacher Portal":role==="Operations"?"School Operations":"Student Dashboard";
+  const notifications=(role==="Teacher"?state.teacherData?.notifications:state.studentData?.notifications)||[];
+  const unreadNotifications=notifications.filter(item=>!item.read_at).length;
+  app.innerHTML=`<div class="app-layout">
+    <aside class="sidebar" id="sidebar"><a class="brand" href="#" data-app-page="${role==="Teacher"?"overview":role==="Operations"?"teachers":"dashboard"}"><span class="brand-mark">S</span><span>Sean School</span></a><nav class="side-nav">${nav.map(n=>`<button class="side-link ${page===n.id?"active":""}" data-app-page="${n.id}"><span>${icon(n.icon)}</span>${n.label}</button>`).join("")}</nav><div class="sidebar-foot"><button class="side-link" data-action="logout"><span>${icon("logout")}</span>Sign out</button></div></aside>
+    <div class="sidebar-backdrop" data-action="sidebar-close"></div>
+    <main class="main"><header class="app-header"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu" data-action="sidebar" aria-label="Open sidebar" aria-expanded="false"><span class="burger-icon"><i></i><i></i><i></i></span></button><h2>${pageTitle}</h2></div><div class="header-actions">${role==="Teacher"?`<button class="btn btn-outline" data-notifications>Notifications${unreadNotifications?` · ${unreadNotifications}`:""}</button><div class="mode-switch"><button class="mode-btn ${state.mode==="OFFLINE"?"active":""}" data-mode="OFFLINE">Offline</button><button class="mode-btn ${state.mode==="ONLINE"?"active":""}" data-mode="ONLINE">Online</button></div>`:role==="Operations"?`<span>${escapeHTML(state.user?.name||"Operations")}</span>`:`<button class="btn btn-outline" data-notifications>Notifications${unreadNotifications?` · ${unreadNotifications}`:""}</button><button class="avatar profile-avatar" type="button" data-app-page="profile" title="Open my profile">${escapeHTML((state.user?.name||"U").charAt(0))}</button>`}</div></header><div class="content">${content}</div></main>
+  </div>`;
+  bindYouTubeThumbnails(app);
+  document.querySelectorAll("[data-app-page]").forEach(el=>el.onclick=e=>{
+    e.preventDefault();
+    const p=el.dataset.appPage;
+    $("#sidebar")?.classList.remove("open");
+    $(".mobile-menu")?.classList.remove("active");
+    $(".mobile-menu")?.setAttribute("aria-expanded","false");
+    document.querySelector(".sidebar-backdrop")?.classList.remove("open");
+    if(role==="Teacher")teacher(p);
+    else if(role==="Operations")operations(p);
+    else student(p);
+  });
+  document.querySelectorAll("[data-mode]").forEach(el=>el.onclick=()=>{
+    state.mode=el.dataset.mode;
+    store.set("sean_teacher_mode",state.mode);
+    if(state.mode==="ONLINE"&&!navigator.onLine) toast("Online mode selected, but there is no connection. Online tools are unavailable.");
+    else toast(state.mode==="ONLINE"?"Online mode activated.":"Offline mode activated. Local classroom tools are ready.");
+    teacher("overview");
+    if(state.mode==="ONLINE"&&navigator.onLine&&syncQueueCount())syncOfflineRecords();
+  });
+  document.querySelector("[data-notifications]")?.addEventListener("click",()=>showNotifications(role));
+}
+
+function showNotifications(role){
+  const rows=(role==="Teacher"?state.teacherData?.notifications:state.studentData?.notifications)||[];
+  const body=rows.length?rows.map(item=>`<article class="lesson-row"><div class="lesson-info"><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.message||"")} · ${escapeHTML(formatDate(item.created_at))}</small></div>${item.read_at?"<span>Read</span>":`<button class="btn btn-soft" data-read-notification="${item.id}">Mark read</button>`}</article>`).join(""):`<p>No notifications yet.</p>`;
+  const panel=modal("Notifications",body);
+  panel.querySelectorAll("[data-read-notification]").forEach(button=>button.onclick=async()=>{
+    const action={action:"read-notification",notificationId:button.dataset.readNotification};
+    try{
+      await apiRequest(role==="Teacher"?"/api/teacher/actions":"/api/student/actions",{method:"POST",body:JSON.stringify(action)});
+      if(role==="Teacher")await loadTeacherData();else await loadStudentData();
+      panel.remove();
+      showNotifications(role);
+      if(role==="Teacher")teacher(state.teacherPage||"overview");
+    }catch(error){toast(error.message)}
+  });
+}
+
+function operations(page="teachers"){
+  const data=state.operationsData||{teachers:[],assignments:[]};
+  let content="";
+  if(page==="teachers"){
+    const pending=data.teachers.filter(item=>item.account_status==="pending");
+    const approved=data.teachers.filter(item=>item.account_status==="approved");
+    const rows=data.teachers.map(item=>{
+      const subjects=(item.teacher_subjects||[]).map(row=>escapeHTML(row.subject?.subject_name||"")).join(", ");
+      const action=item.account_status==="pending"
+        ?`<button class="btn btn-primary" data-approve-teacher="${item.id}">Approve</button>`
+        :item.account_status==="approved"
+          ?`<button class="btn btn-outline" data-suspend-teacher="${item.id}">Suspend</button>`
+          :"—";
+      return `<tr><td><strong>${escapeHTML(item.full_name)}</strong><br><small>${escapeHTML(item.bio||"")}</small></td><td>${subjects}</td><td>${Number(item.maximum_student_capacity)}</td><td><span class="status ${item.account_status}">${escapeHTML(item.account_status)}</span></td><td>${escapeHTML(formatDate(item.created_at))}</td><td>${action}</td></tr>`;
+    }).join("");
+    content=`<div class="welcome"><div><small class="panel-kicker">SCHOOL OPERATIONS</small><h1>Teacher approvals</h1><p>Review subject qualifications and approve teacher access.</p></div></div><div class="stat-grid"><div class="stat-card"><div class="stat-label">Awaiting review</div><div class="stat-value">${pending.length}</div></div><div class="stat-card"><div class="stat-label">Approved teachers</div><div class="stat-value">${approved.length}</div></div><div class="stat-card"><div class="stat-label">Pending student assignments</div><div class="stat-value">${data.assignments.filter(item=>item.assignment_status==="pending_assignment").length}</div></div></div><div class="panel table-wrap"><table class="table"><thead><tr><th>Teacher</th><th>Subjects</th><th>Capacity</th><th>Status</th><th>Registered</th><th>Action</th></tr></thead><tbody>${rows||`<tr><td colspan="6">No teacher registrations yet.</td></tr>`}</tbody></table></div>`;
+  }else{
+    const rows=data.assignments.map(item=>{
+      const qualified=data.teachers.filter(teacher=>teacher.account_status==="approved"
+        &&teacher.availability_status==="available"
+        &&(teacher.teacher_subjects||[]).some(row=>row.subject?.id===item.subject_id&&row.availability==="available"));
+      return `<tr><td>${escapeHTML(item.student?.full_name||"Student")} · ${escapeHTML(item.student?.age_tier||"")}</td><td>${escapeHTML(item.subject?.subject_name||"")}</td><td><span class="status ${item.assignment_status}">${escapeHTML(item.assignment_status.replace("_"," "))}</span><br><small>${escapeHTML(item.assignment_reason||"")}</small></td><td>${escapeHTML(item.teacher?.full_name||"Unassigned")}</td><td>${item.assignment_status==="pending_assignment"||item.assignment_status==="assigned"||item.assignment_status==="reassigned"?`<select id="reassign-${item.id}" aria-label="Qualified teacher for ${escapeHTML(item.student?.full_name||"student")}">${qualified.map(teacher=>`<option value="${teacher.id}">${escapeHTML(teacher.full_name)}</option>`).join("")}</select><button class="btn btn-soft" data-reassign="${item.id}" ${qualified.length?"":"disabled"}>Assign</button>`:"—"}</td></tr>`;
+    }).join("");
+    content=`<div class="welcome"><div><small class="panel-kicker">SCHOOL OPERATIONS</small><h1>Teacher assignments</h1><p>Pending assignments retry automatically when approved teacher capacity becomes available.</p></div></div><div class="panel table-wrap"><table class="table"><thead><tr><th>Student</th><th>Subject</th><th>Status</th><th>Current teacher</th><th>Manual reassignment</th></tr></thead><tbody>${rows||`<tr><td colspan="5">No assignment records yet.</td></tr>`}</tbody></table></div>`;
+  }
+  appShell("Operations",page,content);
+  document.querySelectorAll("[data-approve-teacher]").forEach(button=>button.onclick=()=>operationsAction("approve-teacher",{teacherId:button.dataset.approveTeacher},page));
+  document.querySelectorAll("[data-suspend-teacher]").forEach(button=>button.onclick=()=>operationsAction("suspend-teacher",{teacherId:button.dataset.suspendTeacher},page));
+  document.querySelectorAll("[data-reassign]").forEach(button=>button.onclick=()=>{
+    const select=$(`#reassign-${button.dataset.reassign}`);
+    if(!select?.value){toast("No available qualified teacher matches this subject.");return}
+    operationsAction("reassign-teacher",{
+      assignmentId:button.dataset.reassign,
+      teacherId:select.value,
+      reason:"Manual reassignment by school operations"
+    },page);
+  });
+}
+
+async function operationsAction(action,payload,page){
+  try{
+    await apiRequest("/api/operations/actions",{method:"POST",body:JSON.stringify({action,...payload})});
+    state.operationsData=await apiRequest("/api/operations/data");
+    toast(action==="approve-teacher"?"Teacher approved; pending student assignments were retried.":action==="suspend-teacher"?"Teacher suspended; active assignments were rebalanced where capacity allowed.":"Teacher assignment updated.");
+    operations(page);
+  }catch(error){toast(error.message)}
+}
+
+function student(page="dashboard"){
+  const u=state.user;
+  if(!u||u.role!=="Student"){
+    landing();
+    return;
+  }
+  const data=state.studentData||{};
+  const studentAssignments=assignmentRecords();
+  const completedLessons=new Set((data.lessonProgress||[]).filter(row=>row.status==="completed").map(row=>row.lesson_id));
+  const grades=data.grades||[];
+  const averageGrade=grades.length
+    ?Math.round(grades.reduce((sum,row)=>sum+Number(row.score||0)/Math.max(Number(row.maximum_score||1),1)*100,0)/grades.length)
+    :null;
+  const firstName=escapeHTML((u.name||"Student").split(" ")[0]);
+  state.tier=u.tier||"Junior";
+  let content="";
+  if(page==="dashboard"){
+    const upcoming=(data.classes||[]).filter(item=>new Date(item.schedule_at)>=new Date()).sort((a,b)=>new Date(a.schedule_at)-new Date(b.schedule_at)).slice(0,3);
+    const activeAssignments=studentAssignments.filter(item=>item.status!=="Graded").slice(0,3);
+    const progressRows=(data.subjects||[]).map(enrollment=>{
+      const name=enrollment.subject?.subject_name||"Subject";
+      const subjectLessons=(data.lessons||[]).filter(item=>item.subject?.subject_name===name);
+      const progress=subjectLessons.length?Math.round(subjectLessons.filter(item=>completedLessons.has(item.id)).length/subjectLessons.length*100):0;
+      return `<div class="subject-row"><div class="subject-label"><span>${escapeHTML(name)}</span><span>${subjectLessons.length?`${progress}%`:"Not started"}</span></div><div class="bar" role="progressbar" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100"><span style="width:${progress}%"></span></div></div>`;
+    }).join("");
+    const classMarkup=upcoming.map(item=>{
+      const when=new Date(item.schedule_at);
+      return `<article class="upcoming-class"><div class="date-block"><strong>${when.toLocaleDateString("en-NG",{day:"2-digit"})}</strong><span>${escapeHTML(when.toLocaleDateString("en-NG",{month:"short"}).toUpperCase())}</span></div><div class="class-detail"><span class="class-subject">${escapeHTML(item.subject?.subject_name||"CLASS")} · ${escapeHTML(item.delivery_format||"").toUpperCase()}</span><h4>${escapeHTML(item.title)}</h4><p>${escapeHTML(formatDate(item.schedule_at))} · ${escapeHTML(item.teacher?.full_name||"Teacher")}</p></div><span class="class-state">Scheduled</span></article>`;
+    }).join("")||`<div class="empty-assignments"><strong>No upcoming classes yet.</strong><p>Your assigned teacher's published classes will appear here.</p></div>`;
+    const assignmentMarkup=activeAssignments.map(item=>`<article class="assignment-card"><div class="assignment-mark">${characterIllustration(item.subject?.subject_name==="Mathematics"?"mathematics":"reading")}</div><div class="assignment-detail"><span class="class-subject">${escapeHTML(item.subject?.subject_name||"")}</span><h4>${escapeHTML(item.title)}</h4><p>${escapeHTML(item.instructions||"Review the assignment instructions.")}</p><div class="assignment-meta"><span class="due-label">Due ${escapeHTML(formatDate(item.due_at))}</span><span class="status ${item.status.toLowerCase()}">${item.status}</span></div></div><button class="assignment-open" data-open-assignment="${item.id}" aria-label="Open ${escapeHTML(item.title)}">→</button></article>`).join("")||`<div class="empty-assignments"><strong>All caught up.</strong><p>No pending assignments right now.</p></div>`;
+    const continueLessons=(data.lessons||[]).filter(item=>!completedLessons.has(item.id)).slice(0,3);
+    const assignmentStatus=(data.teacherAssignments||[]).map(item=>`<div class="subject-row"><div class="subject-label"><span>${escapeHTML(item.subject?.subject_name||"Subject")}</span><span>${item.teacher?.full_name?`Teacher: ${escapeHTML(item.teacher.full_name)}`:"Teacher assignment pending"}</span></div></div>`).join("");
+    content=`<div class="welcome"><div><small style="color:var(--muted)">${escapeHTML(new Date().toLocaleDateString("en-NG",{weekday:"long",day:"numeric",month:"long"}).toUpperCase())}</small><h1>Welcome back, ${firstName}.</h1><p>Your learning and class updates, all in one place.</p></div><button class="btn btn-primary" data-student-page="curriculum">Continue learning →</button></div>
+      <div class="stat-grid"><div class="stat-card"><div class="stat-label">Learning tier</div><div class="stat-value">${escapeHTML(u.tier||"")}</div><div class="stat-foot">Personal learning programme</div></div><div class="stat-card"><div class="stat-label">Lessons completed</div><div class="stat-value">${completedLessons.size}</div><div class="stat-foot">Across your published lessons</div></div><div class="stat-card"><div class="stat-label">Average score</div><div class="stat-value">${averageGrade===null?"—":`${averageGrade}%`}</div><div class="stat-foot">${grades.length?"From published grades":"No grades published yet"}</div></div><div class="stat-card"><div class="stat-label">Open assignments</div><div class="stat-value">${studentAssignments.filter(item=>item.status!=="Graded").length}</div><div class="stat-foot">Including submitted work awaiting review</div></div></div>
+      <div class="dashboard-grid"><section class="panel"><div class="panel-head"><h3>Continue learning</h3><button class="text-button" data-student-page="curriculum">View all</button></div>${continueLessons.length?continueLessons.map(lessonRow).join(""):`<div class="empty-assignments"><strong>No lessons available yet.</strong><p>Lessons appear here when an assigned teacher publishes them.</p></div>`}</section><aside class="panel progress-panel"><div class="panel-head"><h3>Subject progress</h3></div>${progressRows||`<p>No subjects are active on this profile.</p>`}<hr><div class="panel-head"><h3>My teachers</h3></div>${assignmentStatus||`<p>Teacher assignment updates will appear here.</p>`}</aside></div>
+      <div class="dashboard-grid student-work-grid"><section class="panel upcoming-panel"><div class="panel-head"><div><small class="panel-kicker">YOUR SCHEDULE</small><h3>Upcoming classes</h3></div></div>${classMarkup}</section><section class="panel assignments-panel"><div class="panel-head"><div><small class="panel-kicker">KEEP MOVING FORWARD</small><h3>Assignments</h3></div><button class="text-button" data-student-page="assignments">See all</button></div>${assignmentMarkup}</section></div>`;
+  } else if(page==="curriculum"){
+    const filtered=data.lessons||[];
+    content=`<div class="welcome"><div><small style="color:var(--muted)">CURRICULUM</small><h1>My lessons</h1><p>${escapeHTML(u.tier)} learning experience</p></div><span class="chip">${escapeHTML(u.tier)} tier</span></div><div class="lesson-grid">${filtered.length?filtered.map(lessonCard).join(""):`<div class="panel">No published lessons are available yet. Check back when your teacher adds lessons to your classes.</div>`}</div>`;
+  } else if(page==="assignments"){
+    content=`<div class="welcome"><div><small style="color:var(--muted)">WORKSPACE</small><h1>Assignments</h1><p>Review tasks and submit your answers.</p></div></div><div class="panel table-wrap"><table class="table"><thead><tr><th>Assignment</th><th>Subject</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>${studentAssignments.map(item=>`<tr><td><strong>${escapeHTML(item.title)}</strong><br><small>${escapeHTML(item.instructions||"")}</small></td><td>${escapeHTML(item.subject?.subject_name||"")}</td><td>${escapeHTML(formatDate(item.due_at))}</td><td><span class="status ${item.status.toLowerCase()}">${item.status}</span></td><td>${item.status==="Graded"?`<span>${Number(item.grade.score)} / ${Number(item.grade.maximum_score)}</span>`:`<button class="btn btn-soft" data-submit="${item.id}">${item.status==="Submitted"?"Update submission":"Submit"}</button>`}</td></tr>`).join("")||`<tr><td colspan="5">No published assignments yet.</td></tr>`}</tbody></table></div>`;
+  } else if(page==="grades"){
+    const gradeRows=grades.map(grade=>{
+      const submission=(data.submissions||[]).find(row=>row.id===grade.submission_id);
+      const item=(data.assignments||[]).find(row=>row.id===submission?.assignment_id);
+      return `<tr><td>${escapeHTML(item?.title||"Assignment")}</td><td>${escapeHTML(item?.subject?.subject_name||"")}</td><td><strong>${Number(grade.score)} / ${Number(grade.maximum_score)}</strong></td><td>${escapeHTML(grade.feedback||"")}</td></tr>`;
+    }).join("");
+    content=`<div class="welcome"><div><small style="color:var(--muted)">ACADEMICS</small><h1>Grades & progress</h1><p>Your latest teacher feedback.</p></div></div><div class="stat-grid"><div class="stat-card"><div class="stat-label">Overall average</div><div class="stat-value">${averageGrade===null?"—":`${averageGrade}%`}</div></div><div class="stat-card"><div class="stat-label">Completed lessons</div><div class="stat-value">${completedLessons.size}</div></div><div class="stat-card"><div class="stat-label">Subjects</div><div class="stat-value">${(data.subjects||[]).length}</div></div><div class="stat-card"><div class="stat-label">Graded items</div><div class="stat-value">${grades.length}</div></div></div><div class="panel" style="margin-top:18px"><div class="panel-head"><h3>Graded items</h3></div><div class="table-wrap"><table class="table"><thead><tr><th>Item</th><th>Subject</th><th>Score</th><th>Feedback</th></tr></thead><tbody>${gradeRows||`<tr><td colspan="4">No grades have been published yet.</td></tr>`}</tbody></table></div></div>`;
+  } else if(page==="messages"){
+    const questionRows=(data.questions||[]).map(item=>`<article class="lesson-row"><div class="lesson-thumb">${characterIllustration("teacher")}</div><div class="lesson-info"><strong>${escapeHTML(item.subject?.subject_name||"Question")} · ${escapeHTML(item.topic||"")}</strong><small>${escapeHTML(item.question)}</small>${(item.teacher_replies||[]).map(reply=>`<p><strong>${escapeHTML(item.teacher?.full_name||"Teacher")}:</strong> ${escapeHTML(reply.reply)}</p>`).join("")}</div><span class="status ${item.status}">${escapeHTML(item.status)}</span></article>`).join("");
+    const subjectOptions=(data.teacherAssignments||[]).filter(item=>item.teacher?.id).map(item=>`<option value="${item.subject_id}">${escapeHTML(item.subject?.subject_name||"Subject")} · ${escapeHTML(item.teacher.full_name)}</option>`).join("");
+    content=`<div class="welcome"><div><small style="color:var(--muted)">SUPPORT</small><h1>Ask a teacher</h1><p>Send a question to your assigned subject teacher and follow the conversation.</p></div></div><div class="dashboard-grid"><section class="panel"><div class="panel-head"><h3>My questions</h3></div>${questionRows||`<p>You have not asked a question yet.</p>`}</section><aside class="panel"><div class="panel-head"><h3>New question</h3></div><div class="field"><label for="questionSubject">Assigned subject</label><select id="questionSubject">${subjectOptions}</select></div><div class="field"><label for="questionLesson">Related lesson (optional)</label><select id="questionLesson"><option value="">General question</option>${(data.lessons||[]).map(item=>`<option value="${item.id}">${escapeHTML(item.title)}</option>`).join("")}</select></div><div class="field"><label for="questionText">Your question</label><textarea id="questionText" maxlength="4000" placeholder="Describe what you would like help with"></textarea></div><button class="btn btn-primary" id="sendQuestion" ${subjectOptions?"":"disabled"}>Send question</button></aside></div>`;
+  } else if(page==="profile"){
+    content=`<div class="welcome"><div><small style="color:var(--muted)">STUDENT ACCOUNT</small><h1>My profile</h1><p>Your personal learning information.</p></div></div>
+      <div class="profile-layout"><aside class="profile-summary panel"><div class="profile-avatar-large">${escapeHTML((u.name||"Student").split(" ").map(x=>x[0]).slice(0,2).join("").toUpperCase())}</div><h2>${escapeHTML(u.name||"Student")}</h2><span class="chip">${escapeHTML(u.tier||"Junior")} learner</span><p>${escapeHTML(u.email||"")}</p></aside>
+      <section class="panel profile-form-panel"><div class="panel-head"><h3>Profile details</h3><span class="status graded">Saved</span></div><form id="profileForm"><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label>Full name</label><input name="name" required maxlength="120" value="${escapeHTML(u.name||"")}"></div><div class="field"><label>Age</label><input name="age" type="number" min="5" max="16" required value="${escapeHTML(u.age||"")}"></div></div><div class="field"><label>School</label><input name="school" maxlength="160" value="${escapeHTML(u.school||"")}" placeholder="School name"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label>Parent or guardian</label><input name="guardian" maxlength="120" value="${escapeHTML(u.guardian||"")}"></div><div class="field"><label>Guardian contact</label><input name="guardianContact" maxlength="160" value="${escapeHTML(u.guardianContact||"")}"></div></div><div class="field"><label>About me</label><textarea name="bio" maxlength="1000" placeholder="Share what you enjoy learning">${escapeHTML(u.bio||"")}</textarea></div><div class="field"><label>Learning interests</label><input name="interests" maxlength="300" value="${escapeHTML(u.interests||"")}" placeholder="Science, stories, puzzles..."></div><button class="btn btn-primary" type="submit">Save Profile</button></form></section></div>`;
+  }
+  appShell("Student",page,content);
+  bindStudent(page,u);
+}
+
+function youtubeVideoId(value){
+  if(typeof value!=="string")return "";
+  let url;
+  try{url=new URL(value)}catch{return ""}
+  const host=url.hostname.toLowerCase();
+  if(!["youtube.com","www.youtube.com","m.youtube.com","youtu.be","youtube-nocookie.com","www.youtube-nocookie.com"].includes(host)
+      ||!["https:","http:"].includes(url.protocol)||url.username||url.password||url.port)return "";
+  let id="";
+  if(host==="youtu.be")id=url.pathname.match(/^\/([A-Za-z0-9_-]{11})\/?$/)?.[1]||"";
+  else if(url.pathname==="/watch")id=url.searchParams.get("v")||"";
+  else id=url.pathname.match(/^\/(?:embed|shorts|live)\/([A-Za-z0-9_-]{11})\/?$/)?.[1]||"";
+  return /^[A-Za-z0-9_-]{11}$/.test(id)?id:"";
+}
+
+function youtubeWatchUrl(value){
+  const id=youtubeVideoId(value);
+  return id?`https://www.youtube.com/watch?v=${id}`:"";
+}
+
+function youtubePlayerMarkup(value,title){
+  const id=youtubeVideoId(value);
+  if(!id)return `<div class="video-placeholder"><div><strong>No YouTube video attached</strong><br><small>Your teacher may add a YouTube link later.</small></div></div>`;
+  const watchUrl=`https://www.youtube.com/watch?v=${id}`;
+  return `<div class="youtube-player"><iframe src="https://www.youtube-nocookie.com/embed/${id}" title="${escapeHTML(`YouTube lesson: ${title}`)}" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div><div class="youtube-link-row"><a class="youtube-link" href="${watchUrl}" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></div>`;
+}
+
+function youtubeThumbnailMarkup(value,title,kind){
+  const fallback=`<div class="thumbnail-fallback">${characterIllustration(kind)}</div>`;
+  const id=youtubeVideoId(value);
+  if(!id)return fallback;
+  return `${fallback}<img class="youtube-thumbnail" data-youtube-thumbnail src="https://img.youtube.com/vi/${id}/hqdefault.jpg" alt="${escapeHTML(title)} video thumbnail" loading="lazy" decoding="async" referrerpolicy="no-referrer">`;
+}
+
+function bindYouTubeThumbnails(root){
+  root.querySelectorAll("[data-youtube-thumbnail]").forEach(image=>{
+    const showFallback=()=>image.classList.add("thumbnail-error");
+    image.addEventListener("error",showFallback,{once:true});
+    if(image.complete&&!image.naturalWidth)showFallback();
+  });
+}
+
+function lessonRow(lesson){
+  const kind=lesson.subject?.subject_name==="Mathematics"?"mathematics":"reading";
+  const videoLabel=youtubeVideoId(lesson.video_url)?`<small class="lesson-video-label">YouTube video</small>`:"";
+  return `<div class="lesson-row"><div class="lesson-thumb">${youtubeThumbnailMarkup(lesson.video_url,lesson.title,kind)}</div><div class="lesson-info"><strong>${escapeHTML(lesson.title)}</strong><small>${escapeHTML(lesson.subject?.subject_name||"")} · ${escapeHTML(lesson.topic||"")}</small>${videoLabel}</div><button class="btn btn-soft" data-open-lesson="${lesson.id}">Open lesson</button></div>`;
+}
+
+function lessonCard(lesson){
+  const completed=(state.studentData?.lessonProgress||[]).some(row=>row.lesson_id===lesson.id&&row.status==="completed");
+  const kind=lesson.subject?.subject_name==="Mathematics"?"mathematics":"reading";
+  const hasVideo=Boolean(youtubeVideoId(lesson.video_url));
+  return `<article class="lesson-card"><div class="lesson-card-art">${youtubeThumbnailMarkup(lesson.video_url,lesson.title,kind)}${hasVideo?`<span class="lesson-video-badge">YouTube video</span>`:""}</div><div class="lesson-card-body"><span class="chip">${escapeHTML(lesson.topic||lesson.subject?.subject_name||"Lesson")}</span><h3>${escapeHTML(lesson.title)}</h3><p>${escapeHTML(lesson.description||lesson.subject?.subject_name||"")}</p><button class="btn btn-primary" style="width:100%" data-open-lesson="${lesson.id}">${completed?"Review lesson":"Start lesson"}</button></div></article>`;
+}
+
+function bindStudent(page,u){
+  document.querySelectorAll("[data-student-page]").forEach(el=>el.onclick=()=>student(el.dataset.studentPage));
+  document.querySelectorAll("[data-open-lesson]").forEach(el=>el.onclick=()=>openLesson(el.dataset.openLesson));
+  document.querySelectorAll("[data-submit]").forEach(el=>el.onclick=()=>submissionModal(el.dataset.submit));
+  document.querySelectorAll("[data-open-assignment]").forEach(el=>el.onclick=()=>submissionModal(el.dataset.openAssignment));
+  $("#sendQuestion")?.addEventListener("click",async()=>{
+    const question=$("#questionText")?.value.trim();
+    const subjectId=$("#questionSubject")?.value;
+    if(!question){toast("Please enter a question");return}
+    if(!subjectId){toast("A teacher must be assigned before you can send a question.");return}
+    const button=$("#sendQuestion");
+    button.disabled=true;
+    try{
+      await apiRequest("/api/student/actions",{method:"POST",body:JSON.stringify({
+        action:"ask-question",
+        subjectId,
+        lessonId:$("#questionLesson")?.value||null,
+        topic:(state.studentData?.lessons||[]).find(item=>item.id===$("#questionLesson")?.value)?.topic||"",
+        question
+      })});
+      await loadStudentData();
+      toast("Question sent to your teacher.");
+      student("messages");
+    }catch(error){
+      toast(error.message);
+      button.disabled=false;
+    }
+  });
+  $("#profileForm")?.addEventListener("submit",async e=>{
+    e.preventDefault();
+    const fd=new FormData(e.target);
+    const age=Number(fd.get("age"));
+    if(!Number.isInteger(age)||age<5||age>16){toast("Enter an age from 5 to 16");return}
+    const button=e.submitter;
+    button.disabled=true;
+    try{
+      const result=await apiRequest("/api/auth/profile",{method:"POST",body:JSON.stringify({
+        name:String(fd.get("name")).trim(),
+        age,
+        school:String(fd.get("school")).trim(),
+        guardian:String(fd.get("guardian")).trim(),
+        guardianContact:String(fd.get("guardianContact")).trim(),
+        bio:String(fd.get("bio")).trim(),
+        interests:String(fd.get("interests")).trim()
+      })});
+      const data=await loadStudentData();
+      state.user={...u,...result.profile,...data.profile,role:"Student"};
+      toast("Profile saved");
+      student("profile");
+    }catch(error){
+      toast(error.message);
+      if(error.status===401||error.status===403){
+        state.user=null;
+        lessons=[];
+        handleRoute();
+      }
+      button.disabled=false;
+    }
+  });
+}
+
+async function openLesson(id){
+  const l=lessons.find(x=>x.id===id); if(!l)return;
+  if(state.user?.role!=="Student"){
+    toast("This lesson is not available for your active learning tier.");
+    return;
+  }
+  const takeaways=Array.isArray(l.takeaways)?l.takeaways:[];
+  const quiz=l.quiz||{question:"",options:[]};
+  document.body.insertAdjacentHTML("beforeend",`<div class="modal-backdrop" id="lessonModal"><div class="modal"><div class="modal-head"><div><span class="chip">${escapeHTML(l.subject?.subject_name||"Lesson")}</span><h2>${escapeHTML(l.title)}</h2></div><button class="modal-close" data-close aria-label="Close lesson">×</button></div><div class="modal-body">${youtubePlayerMarkup(l.video_url,l.title)}<div style="display:flex;justify-content:space-between;margin:18px 0"><strong>Lesson takeaways</strong><small>${escapeHTML(l.topic||"")}</small></div><div class="feature-grid" style="grid-template-columns:repeat(3,1fr);gap:10px">${takeaways.map(item=>`<div class="feature-card" style="padding:14px"><strong>${escapeHTML(item)}</strong></div>`).join("")||`<p>No takeaways were added for this lesson.</p>`}</div><hr style="border:0;border-top:1px solid var(--line);margin:22px 0"><h3>Quick check</h3><p>${escapeHTML(quiz.question||"No quiz has been added.")}</p><div id="quizOptions">${quiz.options.map((option,index)=>`<button class="quiz-option" data-answer="${index}">${escapeHTML(option)}</button>`).join("")}</div><div id="quizFeedback"></div></div></div></div>`);
+  document.querySelector("#lessonModal [data-close]").onclick=()=>$("#lessonModal").remove();
+  document.querySelectorAll("[data-answer]").forEach(button=>button.onclick=async()=>{
+    const answerIndex=Number(button.dataset.answer);
+    document.querySelectorAll("[data-answer]").forEach(option=>option.disabled=true);
+    try{
+      const {result}=await apiRequest("/api/student/actions",{method:"POST",body:JSON.stringify({action:"lesson-attempt",lessonId:l.id,answerIndex})});
+      button.classList.add(result.correct?"correct":"wrong");
+      $("#quizFeedback").innerHTML=`<div class="demo-box">${result.correct?"Correct!":"Not quite yet."}${result.explanation?`<br>${escapeHTML(result.explanation)}`:""}<br><strong>${result.status==="completed"?"Lesson completion recorded.":"Review the lesson and try again."}</strong></div>`;
+      await loadStudentData();
+      if(!result.correct)document.querySelectorAll("[data-answer]").forEach(option=>option.disabled=false);
+    }catch(error){
+      toast(error.message);
+      document.querySelectorAll("[data-answer]").forEach(option=>option.disabled=false);
+    }
+  });
+}
+
+function submissionModal(id){
+  const a=assignmentRecords().find(item=>item.id===id);
+  if(!a)return;
+  document.body.insertAdjacentHTML("beforeend",`<div class="modal-backdrop" id="submitModal"><div class="modal"><div class="modal-head"><h2>${escapeHTML(a.title)}</h2><button class="modal-close" data-close aria-label="Close assignment">×</button></div><div class="modal-body"><span class="chip">${escapeHTML(a.subject?.subject_name||"")}</span><p>Due ${escapeHTML(formatDate(a.due_at))} · Maximum score: ${Number(a.maximum_score)}</p><p>${escapeHTML(a.instructions||"")}</p>${a.grade?`<div class="demo-box"><strong>Score: ${Number(a.grade.score)} / ${Number(a.grade.maximum_score)}</strong><br>${escapeHTML(a.grade.feedback||"")}</div>`:""}<div class="field"><label for="answerText">Written answer</label><textarea id="answerText" maxlength="10000" placeholder="Write your answer here...">${escapeHTML(a.submission?.submission_content||"")}</textarea></div><div class="field"><label for="assetLink">Supporting resource link (optional)</label><input id="assetLink" type="url" value="${escapeHTML(a.submission?.attachment_url||"")}" placeholder="https://..."></div><button class="btn btn-primary" id="confirmSubmit" ${a.status==="Graded"?"disabled":""}>${a.status==="Submitted"?"Update submission":"Submit assignment"}</button></div></div></div>`);
+  $("#submitModal [data-close]").onclick=()=>$("#submitModal").remove();
+  $("#confirmSubmit").onclick=async()=>{
+    const content=$("#answerText").value.trim();
+    if(!content){toast("A written answer is required");return}
+    const button=$("#confirmSubmit");
+    button.disabled=true;
+    try{
+      await apiRequest("/api/student/actions",{method:"POST",body:JSON.stringify({
+        action:"submit-assignment",
+        assignmentId:a.id,
+        content,
+        attachmentUrl:$("#assetLink").value.trim()
+      })});
+      await loadStudentData();
+      $("#submitModal").remove();
+      toast("Assignment submitted to your teacher.");
+      student("assignments");
+    }catch(error){
+      toast(error.message);
+      button.disabled=false;
+    }
+  };
+}
+
+function teacher(page="overview"){
+  const data=state.teacherData||{};
+  const profile=data.profile||state.user||{name:"Teacher"};
+  const u={...profile,...state.user};
+  const classes=data.classes||[];
+  const students=data.students||[];
+  const assignments=data.assignments||[];
+  const lessons=data.lessons||[];
+  const questions=data.questions||[];
+  const submissions=data.submissions||[];
+  const grades=data.grades||[];
+  if(profile.accountStatus&&profile.accountStatus!=="approved"){
+    const statusText=profile.accountStatus==="pending"
+      ?"Your teacher registration is waiting for school approval. You can use the portal once your qualifications are reviewed."
+      :"Teacher portal access is currently unavailable. Please contact the school administrator.";
+    appShell("Teacher","overview",`<section class="panel approval-panel"><small class="panel-kicker">TEACHER ACCOUNT</small><h1>Approval required</h1><p>${escapeHTML(statusText)}</p><p>Account status: <strong>${escapeHTML(profile.accountStatus)}</strong></p></section>`);
+    return;
+  }
+  let content="";
+  if(page==="overview"){
+    const today=new Date().toDateString();
+    const todayClasses=classes.filter(item=>new Date(item.schedule_at).toDateString()===today&&item.status==="published");
+    const upcoming=classes.filter(item=>item.status==="published"&&new Date(item.schedule_at)>=new Date()).sort((a,b)=>new Date(a.schedule_at)-new Date(b.schedule_at)).slice(0,4);
+    const pendingSubmissions=submissions.filter(item=>item.status==="submitted");
+    const upcomingMarkup=upcoming.map(item=>`<div class="lesson-row"><div class="lesson-thumb">${characterIllustration(item.subject?.subject_name==="Mathematics"?"mathematics":"reading")}</div><div class="lesson-info"><strong>${escapeHTML(item.title)}</strong><small>${escapeHTML(item.age_tier)} · ${escapeHTML(formatDate(item.schedule_at))}</small></div><span class="status scheduled">${escapeHTML(item.delivery_format)}</span></div>`).join("")||`<p>No upcoming published classes.</p>`;
+    const availability=profile.availabilityStatus||"available";
+    const subjectCapacityControls=(data.subjects||[]).map(row=>`<form class="subject-capacity-form" data-subject-capacity-form="${row.subject?.id}"><label>${escapeHTML(row.subject?.subject_name||"Subject")} capacity</label><div><input name="capacity" type="number" min="1" max="500" value="${Number(row.student_capacity)}" required><button class="btn btn-soft" type="submit">Save</button></div></form>`).join("");
+    content=`<div class="welcome"><div><small style="color:var(--muted)">TEACHER WORKSPACE</small><h1>Good day, ${escapeHTML((u.name||"Teacher").split(" ")[0])}.</h1><p>${state.mode==="OFFLINE"||!navigator.onLine?"Work locally; queued records sync when the connection is available.":"Live class and student records are up to date."}</p></div><button class="btn btn-primary" id="newClassBtn">+ Add new class</button></div><div class="stat-grid"><div class="stat-card"><div class="stat-label">Classes today</div><div class="stat-value">${todayClasses.length}</div></div><div class="stat-card"><div class="stat-label">Assigned students</div><div class="stat-value">${new Set(students.map(item=>item.student_id)).size}</div></div><div class="stat-card"><div class="stat-label">Submissions to grade</div><div class="stat-value">${pendingSubmissions.length}</div></div><div class="stat-card"><div class="stat-label">Pending sync</div><div class="stat-value">${syncQueueCount()}</div></div></div><div class="dashboard-grid"><section class="panel"><div class="panel-head"><h3>Upcoming classes</h3><button class="text-button" data-app-page="classes">Manage classes</button></div>${upcomingMarkup}</section><aside class="panel"><div class="panel-head"><h3>Teaching availability</h3><span class="status ${availability}">${escapeHTML(availability)}</span></div><p>Availability affects new teacher matching and capacity-based reassignment.</p><div class="attendance-actions">${["available","unavailable"].map(status=>`<button data-teacher-availability="${status}" class="${availability===status?"active":""}">${status==="available"?"Available":"Unavailable"}</button>`).join("")}</div><form id="capacityForm" class="field"><label for="maximumCapacity">Maximum student capacity</label><div><input id="maximumCapacity" name="capacity" type="number" min="1" max="500" value="${Number(profile.maximumStudentCapacity||30)}" required><button class="btn btn-soft" type="submit">Save</button></div></form>${subjectCapacityControls}<hr><div class="panel-head"><h3>Offline sync queue</h3></div><div class="subject-row"><div class="subject-label"><span>Attendance records</span><span>${store.get("sean_attendance_pending",[]).length}</span></div></div><div class="subject-row"><div class="subject-label"><span>Lesson notes</span><span>${store.get("sean_notes_pending",[]).length}</span></div></div><button class="btn btn-soft" id="syncBtn" style="width:100%" ${syncQueueCount()?"":"disabled"}>Sync queued records</button><small>${state.online?"Connected":"Offline"} · ${state.mode} mode</small></aside></div>`;
+  } else if(page==="attendance"){
+    const activeClasses=classes.filter(item=>item.status==="published");
+    const selectedClass=activeClasses.find(item=>item.id===state.attendanceClassId)||activeClasses[0];
+    state.attendanceClassId=selectedClass?.id||"";
+    const participants=(data.classEnrollments||[]).filter(row=>row.class_id===selectedClass?.id);
+    const savedNotes=(data.lessonNotes||[]).filter(item=>item.class_id===selectedClass?.id).slice(0,5);
+    const attendanceRows=participants.map(row=>{
+      const saved=(data.attendance||[]).find(item=>item.class_id===selectedClass.id&&item.student_id===row.student_id);
+      const current=state.attendanceSelections[row.student_id]||saved?.attendance_status||"";
+      return `<div class="attendance-row"><div class="avatar">${escapeHTML((row.student?.full_name||"S").charAt(0))}</div><span><strong>${escapeHTML(row.student?.full_name||"Student")}</strong><small>${escapeHTML(row.student?.age_tier||"")}</small></span><div class="attendance-actions">${[["present","Present"],["absent","Absent"],["late","Late"]].map(([value,label])=>`<button data-attendance="${row.student_id}" data-status="${value}" class="${current===value?"active":""}">${label}</button>`).join("")}</div></div>`;
+    }).join("");
+    content=`<div class="welcome"><div><small style="color:var(--muted)">CLASSROOM MANAGEMENT</small><h1>Attendance</h1><p>Record class attendance; offline entries remain queued until confirmed by the server.</p></div><select class="btn btn-outline" id="classSelect" aria-label="Choose attendance class">${activeClasses.map(item=>`<option value="${item.id}">${escapeHTML(item.title)} · ${escapeHTML(item.age_tier)}</option>`).join("")}</select></div><div class="panel">${attendanceRows||`<p>${activeClasses.length?"No students are enrolled in this class yet.":"Publish a class to take attendance."}</p>`}<button class="btn btn-primary" id="saveAttendance" style="margin-top:18px" ${participants.length?"":"disabled"}>Save attendance</button><div class="field" style="margin-top:22px"><label for="lessonNotes">Class notes</label><textarea id="lessonNotes" maxlength="10000" placeholder="Record lesson notes for this class"></textarea></div><button class="btn btn-outline" id="saveLessonNotes" ${selectedClass?"":"disabled"}>Save notes</button><p class="stat-foot">Unsynced entries: ${syncQueueCount()}</p><div class="panel-head"><h3>Recent saved notes</h3></div>${savedNotes.map(item=>`<article class="faq-item"><small>${escapeHTML(formatDate(item.created_at))}</small><p>${escapeHTML(item.notes)}</p></article>`).join("")||`<p>No synced notes for this class yet.</p>`}</div>`;
+  } else if(page==="classes"){
+    content=`<div class="welcome"><div><small style="color:var(--muted)">CLASSROOM MANAGEMENT</small><h1>Classes</h1><p>Create scheduled classes for your approved subjects.</p></div><div><button class="btn btn-outline" id="newAssignmentBtn">+ Add assignment</button> <button class="btn btn-primary" id="newClassBtn">+ Add class</button></div></div><div class="panel table-wrap"><table class="table"><thead><tr><th>Class</th><th>Age tier</th><th>Format</th><th>Schedule</th><th>Status</th><th></th></tr></thead><tbody>${classes.map(item=>`<tr><td><strong>${escapeHTML(item.title)}</strong><br><small>${escapeHTML(item.subject?.subject_name||"")}</small></td><td>${escapeHTML(item.age_tier)}</td><td>${escapeHTML(item.delivery_format)}</td><td>${escapeHTML(formatDate(item.schedule_at))}</td><td><span class="status ${item.status}">${escapeHTML(item.status)}</span></td><td>${item.status==="draft"?`<button class="btn btn-soft" data-publish-class="${item.id}">Publish</button>`:item.status==="published"?`<button class="btn btn-soft" data-archive-class="${item.id}">Archive</button>`:"—"}</td></tr>`).join("")||`<tr><td colspan="6">No classes have been created yet.</td></tr>`}</tbody></table></div>`;
+  } else if(page==="lessons"){
+    const lessonCards=lessons.map(item=>{
+      const youtubeUrl=youtubeWatchUrl(item.video_url);
+      const kind=item.subject?.subject_name==="Mathematics"?"mathematics":"reading";
+      return `<article class="lesson-card"><div class="lesson-card-art">${youtubeThumbnailMarkup(item.video_url,item.title,kind)}${youtubeUrl?`<span class="lesson-video-badge">YouTube video</span>`:""}</div><div class="lesson-card-body"><span class="chip">${escapeHTML(item.subject?.subject_name||"")} · ${escapeHTML(item.status)}</span><h3>${escapeHTML(item.title)}</h3><p>${escapeHTML(item.topic||"")} · ${escapeHTML(item.class?.title||"")}</p>${youtubeUrl?`<a class="youtube-link" href="${youtubeUrl}" target="_blank" rel="noopener noreferrer">Open video on YouTube</a>`:""}${item.status==="draft"?`<button class="btn btn-soft" style="width:100%" data-publish-lesson="${item.id}">Publish lesson</button>`:""}</div></article>`;
+    }).join("");
+    content=`<div class="welcome"><div><small style="color:var(--muted)">CONTENT MANAGEMENT</small><h1>Lessons</h1><p>Create lessons linked to one of your classes.</p></div><button class="btn btn-primary" id="newLessonBtn" ${classes.length?"":"disabled"}>+ Add lesson</button></div><div class="lesson-grid">${lessonCards||`<div class="panel">No lessons created yet.</div>`}</div>`;
+  } else if(page==="assignments"){
+    content=`<div class="welcome"><div><small style="color:var(--muted)">ASSESSMENT</small><h1>Assignments</h1><p>Create tasks and track submitted work.</p></div><button class="btn btn-primary" id="newAssignmentBtn" ${classes.length?"":"disabled"}>+ Add assignment</button></div><div class="panel table-wrap"><table class="table"><thead><tr><th>Assignment</th><th>Class</th><th>Due</th><th>Submissions</th><th>Status</th><th></th></tr></thead><tbody>${assignments.map(item=>`<tr><td><strong>${escapeHTML(item.title)}</strong><br><small>${escapeHTML(item.subject?.subject_name||"")}</small></td><td>${escapeHTML(classes.find(row=>row.id===item.class_id)?.title||"")}</td><td>${escapeHTML(formatDate(item.due_at))}</td><td>${submissions.filter(row=>row.assignment_id===item.id).length}</td><td><span class="status ${item.status}">${escapeHTML(item.status)}</span></td><td>${item.status==="draft"?`<button class="btn btn-soft" data-publish-assignment="${item.id}">Publish</button>`:""}</td></tr>`).join("")||`<tr><td colspan="6">No assignments created yet.</td></tr>`}</tbody></table></div>`;
+  } else if(page==="questions"){
+    content=`<div class="welcome"><div><small style="color:var(--muted)">STUDENT SUPPORT</small><h1>Student Q&A</h1><p>Reply to questions from your assigned students.</p></div></div><div class="panel">${questions.map(item=>`<div class="lesson-row"><div class="avatar">${escapeHTML((item.student?.full_name||"S").charAt(0))}</div><div class="lesson-info"><strong>${escapeHTML(item.student?.full_name||"Student")} · ${escapeHTML(item.subject?.subject_name||"")}</strong><small>${escapeHTML(item.question)}</small></div><span class="status ${item.status}">${escapeHTML(item.status)}</span><button class="btn btn-soft" data-open-thread="${item.id}">Open</button></div>`).join("")||`<p>No student questions yet.</p>`}</div>`;
+  } else if(page==="grading"){
+    content=`<div class="welcome"><div><small style="color:var(--muted)">ASSESSMENT</small><h1>Assignment grading</h1><p>Review student responses and publish grades.</p></div></div><div class="panel table-wrap"><table class="table"><thead><tr><th>Student</th><th>Assignment</th><th>Submitted</th><th>Status</th><th></th></tr></thead><tbody>${submissions.map(item=>`<tr><td>${escapeHTML(item.student?.full_name||"Student")}</td><td>${escapeHTML(assignments.find(row=>row.id===item.assignment_id)?.title||"Assignment")}</td><td>${escapeHTML(formatDate(item.submitted_at))}</td><td><span class="status ${item.status}">${escapeHTML(item.status)}</span></td><td>${item.status==="submitted"?`<button class="btn btn-soft" data-grade="${item.id}">Grade</button>`:escapeHTML((grades.find(row=>row.submission_id===item.id)?.score??"Graded"))}</td></tr>`).join("")||`<tr><td colspan="5">No assignment submissions yet.</td></tr>`}</tbody></table></div>`;
+  }
+  appShell("Teacher",page,content);
+  bindTeacher(page);
+}
+
+function syncQueueCount(){
+  return store.get("sean_attendance_pending",[]).length+store.get("sean_notes_pending",[]).length;
+}
+
+async function teacherAction(action,payload){
+  return apiRequest("/api/teacher/actions",{method:"POST",body:JSON.stringify({action,...payload})});
+}
+
+async function refreshTeacher(page){
+  const data=await loadTeacherData();
+  state.user={...state.user,...data.profile,role:"Teacher"};
+  teacher(page);
+}
+
+function bindTeacher(page){
+  $("#newClassBtn")?.addEventListener("click",()=>classModal());
+  $("#newLessonBtn")?.addEventListener("click",()=>lessonModal());
+  $("#newAssignmentBtn")?.addEventListener("click",()=>assignmentModal());
+  $("#classSelect")?.addEventListener("change",event=>{
+    state.attendanceClassId=event.target.value;
+    state.attendanceSelections={};
+    teacher("attendance");
+  });
+  document.querySelectorAll("[data-attendance]").forEach(b=>b.onclick=()=>{
+    const studentId=b.dataset.attendance;
+    state.attendanceSelections[studentId]=b.dataset.status;
+    document.querySelectorAll(`[data-attendance="${studentId}"]`).forEach(x=>x.classList.remove("active"));
+    b.classList.add("active");
+  });
+  $("#saveAttendance")?.addEventListener("click",async()=>{
+    const classId=$("#classSelect")?.value;
+    const participants=(state.teacherData?.classEnrollments||[]).filter(row=>row.class_id===classId);
+    const records=participants.filter(row=>state.attendanceSelections[row.student_id]).map(row=>({
+      classId,
+      studentId:row.student_id,
+      status:state.attendanceSelections[row.student_id],
+      clientOperationId:crypto.randomUUID()
+    }));
+    if(!records.length){toast("Mark at least one student's attendance first.");return}
+    const queue=store.get("sean_attendance_pending",[]);
+    store.set("sean_attendance_pending",queue.concat(records));
+    state.attendanceSelections={};
+    toast("Attendance saved on this device. It is not marked synced until the server confirms it.");
+    if(navigator.onLine&&state.mode==="ONLINE")await syncOfflineRecords();
+    else teacher("attendance");
+  });
+  $("#saveLessonNotes")?.addEventListener("click",async()=>{
+    const classId=$("#classSelect")?.value;
+    const notes=$("#lessonNotes")?.value.trim();
+    if(!classId){toast("Choose a published class first.");return}
+    if(!notes){toast("Enter lesson notes before saving.");return}
+    const queue=store.get("sean_notes_pending",[]);
+    queue.push({classId,notes,clientOperationId:crypto.randomUUID()});
+    store.set("sean_notes_pending",queue);
+    toast("Lesson notes saved on this device and queued for server sync.");
+    if(navigator.onLine&&state.mode==="ONLINE")await syncOfflineRecords();
+    else teacher("attendance");
+  });
+  $("#syncBtn")?.addEventListener("click",syncOfflineRecords);
+  document.querySelectorAll("[data-grade]").forEach(button=>button.onclick=()=>gradingModal(button.dataset.grade));
+  document.querySelectorAll("[data-open-thread]").forEach(button=>button.onclick=()=>questionModal(button.dataset.openThread));
+  document.querySelectorAll("[data-teacher-availability]").forEach(button=>button.onclick=async()=>{
+    try{
+      await teacherAction("update-availability",{availability:button.dataset.teacherAvailability});
+      await refreshTeacher("overview");
+      toast("Teaching availability updated.");
+    }catch(error){toast(error.message)}
+  });
+  $("#capacityForm")?.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const form=new FormData(event.currentTarget);
+    try{
+      await teacherAction("update-capacity",{capacity:Number(form.get("capacity"))});
+      await refreshTeacher("overview");
+      toast("Maximum student capacity updated; assignment capacity was rebalanced.");
+    }catch(error){toast(error.message)}
+  });
+  document.querySelectorAll("[data-subject-capacity-form]").forEach(formElement=>{
+    formElement.addEventListener("submit",async event=>{
+      event.preventDefault();
+      const form=new FormData(event.currentTarget);
+      try{
+        await teacherAction("update-subject-capacity",{
+          subjectId:formElement.dataset.subjectCapacityForm,
+          capacity:Number(form.get("capacity"))
+        });
+        await refreshTeacher("overview");
+        toast("Subject capacity updated; pending assignments were retried.");
+      }catch(error){toast(error.message)}
+    });
+  });
+  document.querySelectorAll("[data-publish-class]").forEach(button=>button.onclick=()=>setClassStatus(button.dataset.publishClass,"published"));
+  document.querySelectorAll("[data-archive-class]").forEach(button=>button.onclick=()=>setClassStatus(button.dataset.archiveClass,"archived"));
+  document.querySelectorAll("[data-publish-lesson]").forEach(button=>button.onclick=()=>setLessonStatus(button.dataset.publishLesson,"published"));
+  document.querySelectorAll("[data-publish-assignment]").forEach(button=>button.onclick=()=>setAssignmentStatus(button.dataset.publishAssignment,"published"));
+}
+
+async function setClassStatus(classId,status){
+  try{
+    await teacherAction("set-class-status",{classId,status});
+    await refreshTeacher("classes");
+    toast(`Class ${status}.`);
+  }catch(error){toast(error.message)}
+}
+
+async function setLessonStatus(lessonId,status){
+  try{
+    await teacherAction("set-lesson-status",{lessonId,status});
+    await refreshTeacher("lessons");
+    toast(`Lesson ${status}.`);
+  }catch(error){toast(error.message)}
+}
+
+async function setAssignmentStatus(assignmentId,status){
+  try{
+    await teacherAction("set-assignment-status",{assignmentId,status});
+    await refreshTeacher("assignments");
+    toast(`Assignment ${status}.`);
+  }catch(error){toast(error.message)}
+}
+
+async function syncOfflineRecords(){
+  if(!navigator.onLine){toast("Cannot sync while offline");return}
+  let attendance=store.get("sean_attendance_pending",[]);
+  let notes=store.get("sean_notes_pending",[]);
+  if(!attendance.length&&!notes.length){toast("No pending records to sync.");return}
+  let confirmed=0;
+  let firstFailure="";
+  for(const record of attendance){
+    try{
+      const result=await teacherAction("record-attendance",record);
+      if(result.saved){attendance=attendance.filter(item=>item.clientOperationId!==record.clientOperationId);confirmed++}
+      else if(!firstFailure)firstFailure="The server did not confirm an attendance record.";
+    }catch(error){if(!firstFailure)firstFailure=error.message}
+  }
+  for(const record of notes){
+    try{
+      const result=await teacherAction("save-lesson-note",record);
+      if(result.saved){notes=notes.filter(item=>item.clientOperationId!==record.clientOperationId);confirmed++}
+      else if(!firstFailure)firstFailure="The server did not confirm a lesson note.";
+    }catch(error){if(!firstFailure)firstFailure=error.message}
+  }
+  store.set("sean_attendance_pending",attendance);
+  store.set("sean_notes_pending",notes);
+  if(confirmed){
+    try{await loadTeacherData()}catch(error){toast(`Synced ${confirmed} records; dashboard refresh failed: ${error.message}`);teacher("overview");return}
+  }
+  toast(`${confirmed} record${confirmed===1?"":"s"} confirmed by the server; ${syncQueueCount()} remain queued.${firstFailure?` ${firstFailure}`:""}`);
+  teacher("overview");
+}
+
+function modal(title,body){
+  document.body.insertAdjacentHTML("beforeend",`<div class="modal-backdrop" id="appModal"><div class="modal"><div class="modal-head"><h2>${title}</h2><button class="modal-close" data-close>×</button></div><div class="modal-body">${body}</div></div></div>`);
+  $("#appModal [data-close]").onclick=()=>$("#appModal").remove();
+  return $("#appModal");
+}
+
+function classModal(){
+  const subjects=(state.teacherData?.subjects||[]);
+  const m=modal("Add new class",`<form id="classForm"><div class="field"><label for="classTitle">Class title</label><input id="classTitle" name="title" required maxlength="160" placeholder="e.g. Fractions Foundations"></div><div class="field"><label for="classSubject">Teaching subject</label><select id="classSubject" name="subject" required>${subjects.map(item=>`<option value="${item.subject?.id||""}">${escapeHTML(item.subject?.subject_name||"Subject")}</option>`).join("")}</select></div><div class="field"><label for="classTier">Age tier</label><select id="classTier" name="tier"><option>Junior</option><option>Intermediate</option><option>Senior</option></select></div><div class="field"><label for="classFormat">Delivery format</label><select id="classFormat" name="format"><option value="online">Online</option><option value="offline">In person</option><option value="hybrid">Hybrid</option></select></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label for="classDate">Scheduled date</label><input id="classDate" name="date" type="date" required></div><div class="field"><label for="classTime">Start time</label><input id="classTime" name="time" type="time" required></div></div><div class="field"><label for="classDescription">Description</label><textarea id="classDescription" name="description" maxlength="4000"></textarea></div><button class="btn btn-primary" type="submit" style="width:100%">Save class as draft</button></form>`);
+  $("#classForm").onsubmit=async event=>{
+    event.preventDefault();
+    const form=new FormData(event.currentTarget);
+    const button=event.submitter;
+    button.disabled=true;
+    try{
+      await teacherAction("create-class",{
+        title:String(form.get("title")).trim(),
+        subjectId:String(form.get("subject")),
+        ageTier:String(form.get("tier")),
+        deliveryFormat:String(form.get("format")),
+        scheduleAt:new Date(`${form.get("date")}T${form.get("time")}`).toISOString(),
+        description:String(form.get("description")||"")
+      });
+      m.remove();
+      await refreshTeacher("classes");
+      toast("Class saved as a draft. Publish it when ready to enrol assigned students.");
+    }catch(error){toast(error.message);button.disabled=false}
+  };
+}
+
+function lessonModal(){
+  const classes=state.teacherData?.classes||[];
+  const m=modal("Create lesson",`<form id="lessonForm"><div class="field"><label for="lessonClass">Class</label><select id="lessonClass" name="classId" required>${classes.map(item=>`<option value="${item.id}">${escapeHTML(item.title)} · ${escapeHTML(item.age_tier)}</option>`).join("")}</select></div><div class="field"><label for="lessonTitle">Lesson title</label><input id="lessonTitle" name="title" required maxlength="160"></div><div class="field"><label for="lessonTopic">Topic</label><input id="lessonTopic" name="topic" required maxlength="200"></div><div class="field"><label for="lessonDescription">Description</label><textarea id="lessonDescription" name="description" maxlength="4000"></textarea></div><div class="field"><label for="lessonVideo">YouTube video link (optional)</label><input id="lessonVideo" name="video" type="url" placeholder="https://youtu.be/VIDEO_ID"><small class="field-help">Paste a YouTube watch, Shorts, or youtu.be link. Students can watch it here or open YouTube.</small></div><div class="field"><label for="lessonTakeaways">Key takeaways (one per line)</label><textarea id="lessonTakeaways" name="takeaways"></textarea></div><hr><h3>Quick check</h3><div class="field"><label for="quizQuestion">Question</label><input id="quizQuestion" name="quizQuestion" required maxlength="1000"></div><div class="field"><label for="quizOptions">Answer options (one per line, 2–8)</label><textarea id="quizOptions" name="quizOptions" required></textarea></div><div class="field"><label for="quizAnswer">Correct option number (starts at 1)</label><input id="quizAnswer" name="quizAnswer" type="number" min="1" max="8" required></div><div class="field"><label for="quizExplanation">Explanation</label><textarea id="quizExplanation" name="quizExplanation" maxlength="1500"></textarea></div><div style="display:flex;gap:10px"><button class="btn btn-outline" type="button" id="draftLesson">Save draft</button><button class="btn btn-primary" type="submit">Publish lesson</button></div></form>`);
+  const saveLesson=async(publish)=>{
+    const form=$("#lessonForm");
+    if(!form.reportValidity())return;
+    const values=new FormData(form);
+    const options=String(values.get("quizOptions")).split(/\r?\n/).map(value=>value.trim()).filter(Boolean);
+    const answer=Number(values.get("quizAnswer"))-1;
+    const videoUrl=String(values.get("video")||"").trim();
+    if(options.length<2||options.length>8||answer<0||answer>=options.length){toast("Provide 2–8 options and a correct option number within that list.");return}
+    if(videoUrl&&!youtubeVideoId(videoUrl)){toast("Enter a valid YouTube video URL, such as youtube.com/watch or youtu.be.");return}
+    const button=publish?form.querySelector('[type="submit"]'):$("#draftLesson");
+    button.disabled=true;
+    try{
+      await teacherAction("create-lesson",{
+        classId:String(values.get("classId")),
+        title:String(values.get("title")).trim(),
+        topic:String(values.get("topic")).trim(),
+        description:String(values.get("description")||""),
+        videoUrl:videoUrl||null,
+        takeaways:String(values.get("takeaways")||"").split(/\r?\n/).map(value=>value.trim()).filter(Boolean),
+        quiz:{question:String(values.get("quizQuestion")).trim(),options,answer,explanation:String(values.get("quizExplanation")||"").trim()},
+        publish
+      });
+      m.remove();
+      await refreshTeacher("lessons");
+      toast(publish?"Lesson published to eligible students.":"Lesson saved as a draft.");
+    }catch(error){toast(error.message);button.disabled=false}
+  };
+  $("#lessonForm").onsubmit=event=>{event.preventDefault();saveLesson(true)};
+  $("#draftLesson").onclick=()=>saveLesson(false);
+}
+
+function assignmentModal(){
+  const classes=state.teacherData?.classes||[];
+  const m=modal("Create assignment",`<form id="assignmentForm"><div class="field"><label for="assignmentClass">Class</label><select id="assignmentClass" name="classId" required>${classes.map(item=>`<option value="${item.id}">${escapeHTML(item.title)} · ${escapeHTML(item.age_tier)}</option>`).join("")}</select></div><div class="field"><label for="assignmentTitle">Assignment title</label><input id="assignmentTitle" name="title" required maxlength="160"></div><div class="field"><label for="assignmentInstructions">Instructions</label><textarea id="assignmentInstructions" name="instructions" maxlength="10000"></textarea></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div class="field"><label for="assignmentDueDate">Due date</label><input id="assignmentDueDate" name="dueDate" type="date" required></div><div class="field"><label for="assignmentDueTime">Due time</label><input id="assignmentDueTime" name="dueTime" type="time" required></div></div><div class="field"><label for="maximumScore">Maximum score</label><input id="maximumScore" name="maximumScore" type="number" min="1" max="10000" required value="100"></div><div style="display:flex;gap:10px"><button class="btn btn-outline" type="button" id="draftAssignment">Save draft</button><button class="btn btn-primary" type="submit">Publish assignment</button></div></form>`);
+  const saveAssignment=async(publish)=>{
+    const form=$("#assignmentForm");
+    if(!form.reportValidity())return;
+    const values=new FormData(form);
+    const button=publish?form.querySelector('[type="submit"]'):$("#draftAssignment");
+    button.disabled=true;
+    try{
+      await teacherAction("create-assignment",{
+        classId:String(values.get("classId")),
+        title:String(values.get("title")).trim(),
+        instructions:String(values.get("instructions")||""),
+        dueAt:new Date(`${values.get("dueDate")}T${values.get("dueTime")}`).toISOString(),
+        maximumScore:Number(values.get("maximumScore")),
+        publish
+      });
+      m.remove();
+      await refreshTeacher("assignments");
+      toast(publish?"Assignment published to your class.":"Assignment saved as a draft.");
+    }catch(error){toast(error.message);button.disabled=false}
+  };
+  $("#assignmentForm").onsubmit=event=>{event.preventDefault();saveAssignment(true)};
+  $("#draftAssignment").onclick=()=>saveAssignment(false);
+}
+
+function gradingModal(submissionId){
+  const data=state.teacherData||{};
+  const submission=(data.submissions||[]).find(item=>item.id===submissionId);
+  const assignment=(data.assignments||[]).find(item=>item.id===submission?.assignment_id);
+  if(!submission||!assignment)return;
+  const m=modal("Grade submission",`<div class="panel" style="border:0;padding:0"><strong>${escapeHTML(submission.student?.full_name||"Student")}</strong><p>${escapeHTML(assignment.title)} · Maximum score ${Number(assignment.maximum_score)}</p><div class="faq-item"><strong>Student response</strong><p>${escapeHTML(submission.submission_content)}</p>${submission.attachment_url?`<p>Resource link: ${escapeHTML(submission.attachment_url)}</p>`:""}</div><div class="field"><label for="gradeScore">Score</label><input id="gradeScore" type="number" min="0" max="${Number(assignment.maximum_score)}" step="0.01" required></div><div class="field"><label for="gradeFeedback">Feedback</label><textarea id="gradeFeedback" maxlength="4000"></textarea></div><button class="btn btn-primary" id="publishGrade" style="width:100%">Publish grade</button></div>`);
+  $("#publishGrade").onclick=async()=>{
+    const score=Number($("#gradeScore").value);
+    if(!Number.isFinite(score)||score<0||score>Number(assignment.maximum_score)){toast("Score must be between zero and the maximum score.");return}
+    const button=$("#publishGrade");button.disabled=true;
+    try{
+      await teacherAction("grade-submission",{submissionId,score,feedback:$("#gradeFeedback").value});
+      m.remove();
+      await refreshTeacher("grading");
+      toast("Grade published to the student's gradebook.");
+    }catch(error){toast(error.message);button.disabled=false}
+  };
+}
+
+function questionModal(questionId){
+  const question=(state.teacherData?.questions||[]).find(item=>item.id===questionId);
+  if(!question)return;
+  const thread=(question.teacher_replies||[]).map(reply=>`<div class="faq-item"><strong>Your reply · ${escapeHTML(formatDate(reply.created_at))}</strong><p>${escapeHTML(reply.reply)}</p></div>`).join("");
+  const m=modal("Student question",`<div class="faq-item"><strong>${escapeHTML(question.student?.full_name||"Student")} · ${escapeHTML(question.subject?.subject_name||"")}</strong><p>${escapeHTML(question.question)}</p></div>${thread}<div class="field"><label for="teacherReply">Teacher reply</label><textarea id="teacherReply" maxlength="4000" placeholder="Write a clear, supportive explanation"></textarea></div><button class="btn btn-primary" id="sendReply" style="width:100%">Send reply</button>${question.status==="open"?`<button class="btn btn-outline" id="resolveQuestion" style="width:100%;margin-top:8px">Mark resolved</button>`:""}`);
+  $("#sendReply").onclick=async()=>{
+    const reply=$("#teacherReply").value.trim();
+    if(!reply){toast("Enter a reply");return}
+    const button=$("#sendReply");button.disabled=true;
+    try{
+      await teacherAction("reply-question",{questionId,reply});
+      m.remove();
+      await refreshTeacher("questions");
+      toast("Reply sent to the student.");
+    }catch(error){toast(error.message);button.disabled=false}
+  };
+  $("#resolveQuestion")?.addEventListener("click",async()=>{
+    try{
+      await teacherAction("resolve-question",{questionId});
+      m.remove();
+      await refreshTeacher("questions");
+      toast("Question marked resolved.");
+    }catch(error){toast(error.message)}
+  });
+}
+
+function enhanceCustomSelects(root=document){
+  root.querySelectorAll("select:not(.native-select)").forEach(select=>{
+    const wrapper=document.createElement("div");
+    wrapper.className="custom-select";
+    select.parentNode.insertBefore(wrapper,select);
+    wrapper.appendChild(select);
+    select.classList.add("native-select");
+    select.tabIndex=-1;
+
+    const trigger=document.createElement("button");
+    trigger.type="button";
+    trigger.className="custom-select-trigger";
+    trigger.setAttribute("aria-haspopup","listbox");
+    trigger.setAttribute("aria-expanded","false");
+    const label=select.getAttribute("aria-label")||select.closest(".field")?.querySelector("label")?.textContent||select.id||"Select an option";
+    trigger.setAttribute("aria-label",label);
+    trigger.dataset.selectTrigger="";
+
+    const text=document.createElement("span");
+    text.className="custom-select-value";
+    const caret=document.createElement("span");
+    caret.className="custom-select-caret";
+    caret.setAttribute("aria-hidden","true");
+    caret.textContent="⌄";
+    trigger.append(text,caret);
+
+    const popup=document.createElement("div");
+    popup.className="custom-select-popup";
+    popup.setAttribute("role","listbox");
+    popup.setAttribute("aria-label",label);
+    popup.hidden=true;
+    popup.dataset.selectPopup="";
+    wrapper.append(trigger,popup);
+
+    const update=()=>{
+      const selected=select.options[select.selectedIndex];
+      text.textContent=selected?.textContent||"Choose an option";
+      trigger.setAttribute("aria-valuetext",text.textContent);
+      popup.replaceChildren();
+      Array.from(select.options).forEach(option=>{
+        const item=document.createElement("button");
+        item.type="button";
+        item.className="custom-select-option";
+        item.textContent=option.textContent;
+        item.dataset.selectOption=option.value;
+        item.setAttribute("role","option");
+        item.setAttribute("aria-selected",String(option.selected));
+        item.disabled=option.disabled;
+        popup.appendChild(item);
+      });
+    };
+    select.addEventListener("change",update);
+    update();
+  });
+}
+
+function closeCustomSelects(){
+  document.querySelectorAll(".custom-select.open").forEach(wrapper=>{
+    wrapper.classList.remove("open");
+    const trigger=wrapper.querySelector(".custom-select-trigger");
+    const popup=wrapper.querySelector(".custom-select-popup");
+    trigger?.setAttribute("aria-expanded","false");
+    if(popup) popup.hidden=true;
+  });
+}
+
+document.addEventListener("click",e=>{
+  const trigger=e.target.closest("[data-select-trigger]");
+  const option=e.target.closest("[data-select-option]");
+  if(trigger){
+    const wrapper=trigger.closest(".custom-select");
+    const shouldOpen=!wrapper.classList.contains("open");
+    closeCustomSelects();
+    if(shouldOpen){
+      wrapper.classList.add("open");
+      trigger.setAttribute("aria-expanded","true");
+      wrapper.querySelector(".custom-select-popup").hidden=false;
+    }
+    return;
+  }
+  if(option){
+    const wrapper=option.closest(".custom-select");
+    const select=wrapper.querySelector("select");
+    select.value=option.dataset.selectOption;
+    select.dispatchEvent(new Event("change",{bubbles:true}));
+    closeCustomSelects();
+    wrapper.querySelector(".custom-select-trigger")?.focus();
+    return;
+  }
+  if(!e.target.closest(".custom-select")) closeCustomSelects();
+});
+
+document.addEventListener("keydown",e=>{
+  const wrapper=e.target.closest(".custom-select");
+  if(!wrapper)return;
+  const trigger=wrapper.querySelector(".custom-select-trigger");
+  const options=Array.from(wrapper.querySelectorAll(".custom-select-option:not(:disabled)"));
+  if(e.key==="ArrowDown"||e.key==="Enter"||e.key===" "){
+    e.preventDefault();
+    if(!wrapper.classList.contains("open")){
+      trigger.click();
+      options[0]?.focus();
+    }else{
+      const index=options.indexOf(document.activeElement);
+      options[Math.min(index+1,options.length-1)]?.focus();
+    }
+  }else if(e.key==="ArrowUp"&&wrapper.classList.contains("open")){
+    e.preventDefault();
+    const index=options.indexOf(document.activeElement);
+    options[Math.max(0,index-1)]?.focus();
+  }else if(e.key==="Escape"){
+    closeCustomSelects();
+    trigger.focus();
+  }
+});
+
+new MutationObserver(records=>{
+  records.forEach(record=>record.addedNodes.forEach(node=>{
+    if(node.nodeType===Node.ELEMENT_NODE) enhanceCustomSelects(node);
+  }));
+}).observe(document.body,{childList:true,subtree:true});
+enhanceCustomSelects(document);
+
+function handleRoute(){
+  const hash=location.hash;
+  if(new URLSearchParams(location.search).get("payment_callback")==="1"){
+    paymentCallback();
+    return;
+  }
+  if(hash==="#login") auth("login");
+  else if(hash==="#register") auth("register");
+  else if(hash==="#checkout") checkout();
+  else if(state.user?.role==="Teacher") teacher("overview");
+  else if(state.user?.role==="Operations") operations("teachers");
+  else if(state.user?.role==="Student") student("dashboard");
+  else landing();
+}
+
+async function initializeApp(){
+  if(new URLSearchParams(location.search).get("payment_callback")==="1"){
+    await paymentCallback();
+    return;
+  }
+  try{
+    const result=await apiRequest("/api/auth/session");
+    if(result.role==="Student"){
+      const data=await loadStudentData();
+      state.user={role:result.role,...data.profile};
+    }else if(result.role==="Teacher"){
+      const data=await loadTeacherData();
+      state.user={role:result.role,...data.profile,email:result.profile.email||""};
+    }else{
+      await loadOperationsData();
+      state.user={role:result.role,...result.profile};
+    }
+  }catch(error){
+    state.user=null;
+    lessons=[];
+    if(error.status!==401&&error.status!==403) toast("Student services could not be reached. Sign-in and enrollment need the server to be available.");
+  }
+  state.sessionChecked=true;
+  handleRoute();
+}
+
+document.addEventListener("click",e=>{
+  const action=e.target.closest("[data-action]")?.dataset.action;
+  if(e.target.closest(".nav-links a")){
+    const nav=$("#navLinks");
+    const menu=$(".menu-btn");
+    nav?.classList.remove("open");
+    menu?.classList.remove("active");
+    menu?.setAttribute("aria-expanded","false");
+  }
+  if(action==="login"){location.hash="#login"}
+  if(action==="register"){
+    if(location.hash==="#register") auth("register");
+    else location.hash="#register";
+  }
+  if(action==="landing"){location.hash="";handleRoute()}
+  if(action==="menu"){
+    const menu=e.target.closest(".menu-btn");
+    const open=$("#navLinks").classList.toggle("open");
+    menu.classList.toggle("active",open);
+    menu.setAttribute("aria-expanded",String(open));
+    menu.setAttribute("aria-label",open?"Close navigation":"Open navigation");
+  }
+  if(action==="sidebar"){
+    const sidebar=$("#sidebar");
+    const button=e.target.closest(".mobile-menu");
+    const open=sidebar?.classList.toggle("open");
+    button?.classList.toggle("active",open);
+    button?.setAttribute("aria-expanded",String(open));
+    button?.setAttribute("aria-label",open?"Close sidebar":"Open sidebar");
+    document.querySelector(".sidebar-backdrop")?.classList.toggle("open",open);
+  }
+  if(action==="sidebar-close"){
+    $("#sidebar")?.classList.remove("open");
+    $(".mobile-menu")?.classList.remove("active");
+    $(".mobile-menu")?.setAttribute("aria-expanded","false");
+    document.querySelector(".sidebar-backdrop")?.classList.remove("open");
+  }
+  if(action==="verify-payment"){paymentCallback(state.paymentReference)}
+  if(action==="logout"){
+    state.user=null;
+    lessons=[];
+    state.studentData=null;
+    state.teacherData=null;
+    state.operationsData=null;
+    state.pendingStudent=null;
+    state.pendingPassword="";
+    localStorage.removeItem("sean_user");
+    apiRequest("/api/auth/logout",{method:"POST"}).catch(error=>toast(error.message)).finally(()=>{
+      location.hash="";
+      landing();
+    });
+  }
+});
+
+window.addEventListener("hashchange",handleRoute);
+window.addEventListener("online",()=>{
+  state.online=true;
+  toast("Connection restored");
+  if(state.user?.role==="Teacher")syncOfflineRecords();
+});
+window.addEventListener("offline",()=>{
+  state.online=false;
+  toast(state.user?.role==="Teacher"&&state.mode==="ONLINE"
+    ?"Connection lost. Online tools are unavailable; teacher records remain local."
+    :"Offline mode active");
+  if(state.user?.role==="Teacher")teacher("overview");
+});
+
+document.addEventListener("keydown",e=>{
+  if(e.key!=="Escape")return;
+  $("#navLinks")?.classList.remove("open");
+  $(".menu-btn")?.classList.remove("active");
+  $(".menu-btn")?.setAttribute("aria-expanded","false");
+  $("#sidebar")?.classList.remove("open");
+  $(".mobile-menu")?.classList.remove("active");
+  $(".mobile-menu")?.setAttribute("aria-expanded","false");
+  document.querySelector(".sidebar-backdrop")?.classList.remove("open");
+});
+
+if("serviceWorker" in navigator && location.protocol!=="file:"){
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+
+initializeApp();
