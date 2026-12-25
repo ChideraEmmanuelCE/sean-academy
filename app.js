@@ -548,7 +548,7 @@ function appShell(role, page, content){
     $(".mobile-menu")?.classList.remove("active");
     $(".mobile-menu")?.setAttribute("aria-expanded","false");
     document.querySelector(".sidebar-backdrop")?.classList.remove("open");
-    if(role==="Teacher")teacher(p);
+    if(role==="Teacher"){if(p==="wallet")refreshTeacher("wallet").catch(error=>toast(error.message));else teacher(p);}
     else if(role==="Operations")operations(p);
     else student(p);
   });
