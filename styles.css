@@ -1426,11 +1426,12 @@ input,select,textarea{color:var(--ink)}
 @media(max-width:520px){.quiz-options{grid-template-columns:1fr}.quiz-answer{min-height:56px}.modal{width:calc(100% - 24px);max-height:calc(100vh - 24px);overflow:auto}.modal-body{padding:17px}}
 
 
-/* Back-to-home control: compact arrow, anchored high in the auth panel. */
+/* Back-to-home control: reserve its own space inside the auth card. */
 .auth-panel{position:relative}
+.auth-card{position:relative;padding-top:78px}
 .back-home{
-  position:absolute;top:14px;left:clamp(18px,4vw,52px);z-index:5;
-  display:grid;place-items:center;width:42px;height:42px;min-height:42px;
+  position:absolute;top:16px;left:18px;z-index:5;
+  display:grid;place-items:center;width:40px;height:40px;min-height:40px;
   padding:0;border:1px solid #E4D3C8;border-radius:50%;
   background:#F7EEE7;color:#4B3028;box-shadow:0 2px 0 rgba(75,48,40,.05);
 }
@@ -1439,5 +1440,6 @@ input,select,textarea{color:var(--ink)}
 .back-home-icon:after{left:7px;top:7px}
 .back-home:hover{background:#EFE3DA;border-color:#D6BFB1;transform:translateY(-1px)}
 @media(max-width:640px){
-  .back-home{top:10px;left:16px;width:40px;height:40px;min-height:40px}
+  .auth-card{padding-top:76px}
+  .back-home{top:16px;left:16px;width:38px;height:38px;min-height:38px}
 }
