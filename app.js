@@ -225,11 +225,11 @@ function landing() {
     <section class="section" id="about"><div class="container"><div class="section-head"><div class="eyebrow">Why Sean School</div><h2>Learning that grows with every child</h2><p>A supportive online and offline experience built for curious young minds.</p></div><div class="feature-grid">
       ${feature("video","YouTube video lessons","Teachers can add videos that play inside each lesson, with a direct YouTube link too.")}${feature("practice","Interactive practice","Immediate quiz feedback builds confidence and mastery.")}${feature("teacher","Teacher support","Ask questions and receive meaningful help from teachers.")}${feature("progress","Visible progress","Simple dashboards make growth easy to understand.")}${feature("tiers","Age-adaptive learning","Content is tailored for Junior, Intermediate, and Senior learners.")}${feature("offline","Offline ready","Teachers can keep learning records working without internet.")}</div></div></section>
     <section class="section alt" id="subjects"><div class="container"><div class="section-head"><div class="eyebrow">Our subjects</div><h2>Build strong foundations</h2></div><div class="subject-grid">
-      <article class="subject-card math"><div class="character-icon">${characterIllustration("mathematics")}</div><h3>Mathematics</h3><p>From number sense to algebra, geometry and quantitative reasoning.</p><a href="#how" class="text-button">Explore maths</a></article>
-      <article class="subject-card english"><div class="character-icon">${characterIllustration("reading")}</div><h3>English Language</h3><p>Grammar, reading, vocabulary and confident composition skills.</p><a href="#how" class="text-button">Explore English</a></article>
-      <article class="subject-card"><div class="character-icon">${characterIllustration("video")}</div><h3>Basic Science</h3><p>Discover living things, matter, energy and the world around us through practical science.</p><a href="#how" class="text-button">Explore science</a></article>
-      <article class="subject-card"><div class="character-icon">${characterIllustration("progress")}</div><h3>Computer Studies</h3><p>Build digital confidence with computer fundamentals, safe technology use and problem-solving.</p><a href="#how" class="text-button">Explore computing</a></article>
-      <article class="subject-card"><div class="character-icon">${characterIllustration("teacher")}</div><h3>Social Studies</h3><p>Understand communities, culture, citizenship and how people live and work together.</p><a href="#how" class="text-button">Explore social studies</a></article>
+      <article class="subject-card math"><div class="character-icon">${characterIllustration("mathematics")}</div><h3>Mathematics</h3><p>From number sense to algebra, geometry and quantitative reasoning.</p><button type="button" class="text-button subject-quiz-trigger" data-quiz-subject="Mathematics">Explore maths</button></article>
+      <article class="subject-card english"><div class="character-icon">${characterIllustration("reading")}</div><h3>English Language</h3><p>Grammar, reading, vocabulary and confident composition skills.</p><button type="button" class="text-button subject-quiz-trigger" data-quiz-subject="English Language">Explore English</button></article>
+      <article class="subject-card"><div class="character-icon">${characterIllustration("video")}</div><h3>Basic Science</h3><p>Discover living things, matter, energy and the world around us through practical science.</p><button type="button" class="text-button subject-quiz-trigger" data-quiz-subject="Basic Science">Explore science</button></article>
+      <article class="subject-card"><div class="character-icon">${characterIllustration("progress")}</div><h3>Computer Studies</h3><p>Build digital confidence with computer fundamentals, safe technology use and problem-solving.</p><button type="button" class="text-button subject-quiz-trigger" data-quiz-subject="Computer Studies">Explore computing</button></article>
+      <article class="subject-card"><div class="character-icon">${characterIllustration("teacher")}</div><h3>Social Studies</h3><p>Understand communities, culture, citizenship and how people live and work together.</p><button type="button" class="text-button subject-quiz-trigger" data-quiz-subject="Social Studies">Explore social studies</button></article>
       <article class="subject-card"><div class="character-icon">${characterIllustration("tiers")}</div><h3>Three learning tiers</h3><p>Purpose-built experiences for ages 5–8, 9–12 and 13–16.</p><a href="#how" class="text-button">View age groups</a></article>
     </div></div></section>
     <section class="section" id="how"><div class="container"><div class="section-head"><div class="eyebrow">How learning works</div><h2>A simple path to progress</h2></div><div class="steps-grid">
@@ -279,6 +279,88 @@ function initAppMotion(){
   appMotionMutationObserver.observe(app,{childList:true,subtree:true});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initAppMotion,{once:true});else initAppMotion();
+
+
+const quizSubjects=["Mathematics","English Language","Basic Science","Computer Studies","Social Studies"];
+let activeSubjectQuiz=null;
+function quizQuestionSet(subject,age){
+  const level=Math.max(1,Math.min(16,age));
+  const n=Math.max(1,Math.floor((level+1)/2));
+  const make=(question,answer,wrong)=>({question,answer:String(answer),choices:[String(answer),...wrong.map(String)].sort(()=>0.5-Math.random())});
+  const sets={
+    "Mathematics":[
+      make(level<=4?`Count these: ${"● ".repeat(n).trim()}`:`What is ${n} + ${level}?`,level<=4?n:n+level,[level+1,level+2,Math.max(0,n-1)]),
+      make(level<=5?"Which shape has three sides?":`What is ${level} × 2?`,level<=5?"Triangle":level*2,level<=5?["Circle","Square","Rectangle"]:[level+1,level*2+1,level+3]),
+      make(level<=6?"Which number comes after 9?":`What is ${level+10} − 3?`,level<=6?"10":level+7,level<=6?["8","11","12"]:[level+6,level+8,level+10]),
+      make(level<=8?"How many sides does a square have?":`What is half of ${level*4}?`,level<=8?"4":level*2,level<=8?["3","5","6"]:[level,level+1,level*3]),
+      make(level<=8?"Which is the biggest number: 2, 5 or 8?":`If you have ${level} pencils and get 2 more, how many do you have?`,level<=8?"8":level+2,level<=8?["2","5","7"]:[level+1,level+3,level+4])
+    ],
+    "English Language":[
+      make(level<=4?"Which letter comes first in the alphabet?":"Which word is a naming word (noun)?",level<=4?"A":"garden",level<=4?["B","C","D"]:["quickly","beautiful","run"]),
+      make(level<=5?"Which word rhymes with cat?":"Choose the correct plural of child.",level<=5?"hat":"children",level<=5?["dog","sun","pen"]:["childs","childes","child"]),
+      make(level<=6?"What is the opposite of hot?":"Which word is an action word (verb)?",level<=6?"cold":"jump",level<=6?["warm","big","fast"]:["blue","table","soft"]),
+      make(level<=8?"Which mark ends a question?":"Choose the correctly spelled word.",level<=8?"?":"because",level<=8?[".","!",","]:["becos","becuase","becouse"]),
+      make(level<=8?"Which one is a vowel?":"What is the main idea of a story?",level<=8?"A":"what the story is mostly about",level<=8?["B","C","D"]:["the longest word","the last letter","the book cover"])
+    ],
+    "Basic Science":[
+      make(level<=4?"Which one gives us light during the day?":"Which part of a plant takes in water?",level<=4?"Sun":"roots",level<=4?["Moon","Chair","Book"]:["flower","leaf","fruit"]),
+      make(level<=5?"Which animal says moo?":"Which state of water is ice?",level<=5?"Cow":"solid",level<=5?["Dog","Cat","Bird"]:["gas","liquid","steam"]),
+      make(level<=6?"What do humans breathe in to live?":"Which planet do we live on?",level<=6?"Air":"Earth",level<=6?["Sand","Smoke","Water"]:["Mars","Venus","Jupiter"]),
+      make(level<=8?"Which sense helps you hear music?":"What force pulls objects towards Earth?",level<=8?"Hearing":"gravity",level<=8?["Taste","Smell","Touch"]:["friction","magnetism","electricity"]),
+      make(level<=8?"Which is a living thing?":"What do plants use sunlight to make?",level<=8?"Tree":"food",level<=8?["Stone","Cup","Toy"]:["plastic","metal","sand"])
+    ],
+    "Computer Studies":[
+      make(level<=4?"Which device helps you type letters?":"What does a mouse help you do?",level<=4?"Keyboard":"point and click",level<=4?["Spoon","Ball","Cup"]:["cook food","print money","play music"]),
+      make(level<=5?"Which part shows pictures on a computer?":"Which key makes a space between words?",level<=5?"Screen":"space bar",level<=5?["Keyboard","Mouse","Cable"]:["shift","escape","enter"]),
+      make(level<=6?"What do we use to move a pointer?":"Which device prints work on paper?",level<=6?"Mouse":"printer",level<=6?["Speaker","Chair","Book"]:["monitor","mouse","webcam"]),
+      make(level<=8?"What should you keep private online?":"What does a strong password need?",level<=8?"Your password":"letters, numbers and symbols",level<=8?["Your favourite colour","A public poster","A school subject"]:["your first name only","12345","the word password"]),
+      make(level<=8?"Which one is an input device?":"What is a web browser used for?",level<=8?"Keyboard":"opening websites",level<=8?["Monitor","Speaker","Printer"]:["washing files","charging a laptop","drawing electricity"])
+    ],
+    "Social Studies":[
+      make(level<=4?"Who helps children learn at school?":"Where do people go to learn together?",level<=4?"Teacher":"school",level<=4?["Pilot","Chef","Driver"]:["market","hospital","airport"]),
+      make(level<=5?"What should you say when someone helps you?":"Which place do people visit to buy food?",level<=5?"Thank you":"market",level<=5?["Go away","Nothing","Goodbye"]:["library","clinic","stadium"]),
+      make(level<=6?"Which one is a family member?":"What helps people in a community stay safe?",level<=6?"Sister":"rules",level<=6?["Desk","Pencil","Window"]:["noise","litter","fighting"]),
+      make(level<=8?"What is a responsibility?":"Why do communities have rules?",level<=8?"A duty you should do":"to help people live safely together",level<=8?["A game prize","A holiday","A toy"]:["to stop learning","to make things confusing","to prevent friendship"]),
+      make(level<=8?"Which person helps keep a community healthy?":"What is citizenship?",level<=8?"Nurse":"being a responsible member of a country",level<=8?["Mechanic","Tailor","Artist"]:["owning many things","travelling every day","living alone"])
+    ]
+  };
+  return sets[subject];
+}
+function openSubjectQuiz(subject){
+  if(!quizSubjects.includes(subject))return;
+  activeSubjectQuiz={subject,age:null,questions:[],answers:[],step:"age"};
+  const m=modal("A little learning challenge",`<div class="quiz-intro"><span class="quiz-kicker">FIVE QUESTIONS · JUST FOR FUN</span><h3>${escapeHTML(subject)}</h3><p>Choose your age so we can prepare a challenge at the right level. You can try it before creating an account.</p><div class="field"><label for="quizAge">How old are you?</label><select id="quizAge" required><option value="">Choose your age</option>${Array.from({length:16},(_,i)=>`<option value="${i+1}">${i+1} ${i===0?"year":"years"} old</option>`).join("")}</select></div><button class="btn btn-primary" id="quizStart" style="width:100%">Start my challenge</button></div>`);
+  $("#quizStart").onclick=()=>{
+    const age=Number($("#quizAge").value);
+    if(!Number.isInteger(age)||age<1||age>16){toast("Choose your age to get started.");return}
+    activeSubjectQuiz.age=age;
+    activeSubjectQuiz.questions=quizQuestionSet(subject,age);
+    activeSubjectQuiz.answers=[];
+    renderSubjectQuizQuestion(m,0);
+  };
+}
+function renderSubjectQuizQuestion(m,index){
+  const q=activeSubjectQuiz.questions[index];
+  const letters=["A","B","C","D"];
+  m.querySelector(".modal-body").innerHTML=`<div class="quiz-progress"><div><span>QUESTION ${index+1} OF 5</span><strong>${Math.round(index/5*100)}%</strong></div><div class="quiz-progress-track"><i style="width:${(index/5)*100}%"></i></div></div><div class="quiz-question"><span class="quiz-kicker">${escapeHTML(activeSubjectQuiz.subject)} · AGE ${activeSubjectQuiz.age}</span><h3>${escapeHTML(q.question)}</h3><div class="quiz-options">${q.choices.map((choice,i)=>`<button type="button" class="quiz-answer" data-quiz-answer="${i}"><span>${letters[i]}</span>${escapeHTML(choice)}</button>`).join("")}</div></div><div class="quiz-footnote">Take your time. Pick the answer that feels right.</div>`;
+  m.querySelectorAll("[data-quiz-answer]").forEach((button,i)=>button.onclick=()=>{
+    if(activeSubjectQuiz.answers[index]!==undefined)return;
+    activeSubjectQuiz.answers[index]=q.choices[i]===q.answer;
+    button.classList.add(q.choices[i]===q.answer?"is-correct":"is-selected");
+    m.querySelectorAll("[data-quiz-answer]").forEach((other,j)=>{other.disabled=true;if(q.choices[j]===q.answer)other.classList.add("is-correct")});
+    const next=document.createElement("button");
+    next.type="button";next.className="btn btn-primary quiz-next";next.textContent=index===4?"View my results":"Next question";
+    m.querySelector(".modal-body").appendChild(next);
+    next.onclick=()=>index===4?renderSubjectQuizResults(m):renderSubjectQuizQuestion(m,index+1);
+  });
+}
+function renderSubjectQuizResults(m){
+  const score=activeSubjectQuiz.answers.filter(Boolean).length;
+  const tier=activeSubjectQuiz.age<=8?"Junior":activeSubjectQuiz.age<=12?"Intermediate":"Senior";
+  m.querySelector(".modal-body").innerHTML=`<div class="quiz-results"><div class="quiz-score-ring"><strong>${score}<small>/5</small></strong></div><span class="quiz-kicker">CHALLENGE COMPLETE</span><h3>${score===5?"Brilliant work!":score>=3?"Great effort!":"Good start! Keep practising."}</h3><p>You scored ${score} out of 5 in ${escapeHTML(activeSubjectQuiz.subject)}. Your age group is ${tier}.</p><div class="quiz-result-note">Your learning journey can continue in your student account, with lessons matched to your level.</div><button type="button" class="btn btn-primary" id="quizSignIn" style="width:100%">Sign in to continue</button><button type="button" class="text-button quiz-register" id="quizRegister">New student? Create an account</button></div>`;
+  $("#quizSignIn").onclick=()=>{m.remove();location.hash="#login"};
+  $("#quizRegister").onclick=()=>{m.remove();location.hash="#register"};
+}
 
 function feature(illustration,title,text){ return `<article class="feature-card"><div class="character-icon">${characterIllustration(illustration)}</div><h3>${title}</h3><p>${text}</p></article>`; }
 
@@ -1307,6 +1389,8 @@ async function initializeApp(){
 }
 
 document.addEventListener("click",e=>{
+  const quizTrigger=e.target.closest("[data-quiz-subject]");
+  if(quizTrigger){openSubjectQuiz(quizTrigger.dataset.quizSubject);return;}
   const themeChoice=e.target.closest("[data-theme-choice]");
   if(themeChoice){applyTheme(themeChoice.dataset.themeChoice);toast("Theme updated");}
   const action=e.target.closest("[data-action]")?.dataset.action;
