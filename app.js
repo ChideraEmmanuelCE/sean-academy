@@ -183,7 +183,7 @@ function landing() {
         <a href="#subjects">Subjects</a>
         <a href="#how">How it works</a>
         <a href="#faq">FAQs</a>
-        <a href="#portals">Student and teacher portals</a>
+        <a href="#portals">Student portal</a>
         <button class="btn btn-primary nav-enrol" data-action="register">Student enrolment</button>
       </nav>
       <button class="menu-btn" data-action="menu" aria-label="Open navigation" aria-expanded="false"><span class="burger-icon"><i></i><i></i><i></i></span></button>
@@ -208,24 +208,16 @@ function landing() {
     <section class="portal-access" id="portals" aria-labelledby="portals-title">
       <div class="container">
         <div class="portal-access-heading">
-          <div><div class="eyebrow">Choose your portal</div><h2 id="portals-title">A separate space for every role</h2><p>Use the correct sign-in page for your school account.</p></div>
+          <div><div class="eyebrow">Student access</div><h2 id="portals-title">Your learning space</h2><p>Sign in to continue learning or enrol as a new student.</p></div>
         </div>
         <div class="portal-access-grid">
           <article class="portal-access-card portal-student">
             <span class="portal-index">01</span><div class="portal-access-copy"><h3>Student portal</h3><p>Open your lessons, assignments, grades and teacher messages.</p></div>
             <button class="btn btn-primary" data-action="student-login">Student sign in</button>
           </article>
-          <article class="portal-access-card portal-teacher">
-            <span class="portal-index">02</span><div class="portal-access-copy"><h3>Teacher portal</h3><p>Manage classes, publish lessons, review work and support students.</p></div>
-            <button class="btn btn-outline" data-action="teacher-login">Teacher sign in</button>
-          </article>
           <article class="portal-access-card portal-enrol">
-            <span class="portal-index">03</span><div class="portal-access-copy"><h3>New student enrolment</h3><p>Create a student profile and complete the school registration process.</p></div>
+            <span class="portal-index">02</span><div class="portal-access-copy"><h3>New student enrolment</h3><p>Create a student profile and complete the school registration process.</p></div>
             <button class="btn btn-outline" data-action="register">Create student account</button>
-          </article>
-          <article class="portal-access-card portal-operations">
-            <span class="portal-index">04</span><div class="portal-access-copy"><h3>School operations</h3><p>Access teacher approvals, staff assignments and school administration.</p></div>
-            <button class="btn btn-outline" data-action="operations-login">Admin sign in</button>
           </article>
         </div>
       </div>
@@ -248,7 +240,7 @@ function landing() {
       <div class="footer-about"><div class="brand footer-brand"><span class="brand-mark"><img class="school-logo" src="/assets/sean-school-logo.svg" alt="" /></span><span>Sean Online School</span></div><p>A thoughtful learning community helping children build strong foundations, develop confidence and make steady progress at every stage.</p><a class="footer-more" href="#about">Discover our approach</a><div class="footer-school-note"><strong>Learning with purpose.</strong><span>For students aged 5–16.</span></div></div>
       <div><h4>About the school</h4><a href="#about">Who we are</a><a href="#about">Our story</a><a href="#about">Our approach</a><a href="#how">How learning works</a><a href="#faq">Frequently asked questions</a></div>
       <div><h4>Learning resources</h4><a href="#subjects">Subjects</a><a href="#tiers">Learning stages</a><a href="#how">The learning journey</a><a href="#faq">Registration information</a><a href="#faq">Student support</a></div>
-      <div><h4>School portals</h4><a href="#portals">Student portal</a><a href="#portals">Teacher portal</a><a href="#portals">New student enrolment</a><a href="#portals" data-action="student-login">Student sign in</a><a href="#portals" data-action="teacher-login">Teacher sign in</a><a href="#operations-login" data-action="operations-login">School operations sign in</a></div>
+      <div><h4>Student access</h4><a href="#portals" data-action="student-login">Student portal</a><a href="#portals" data-action="register">New student enrolment</a></div>
     </div><div class="footer-bottom"><span>© 2026 Sean Online School. All rights reserved.</span><div><a href="#faq">Privacy and account help</a><a href="#faq">Terms and policies</a><a href="#portals">Portal access</a></div></div></div></footer>
   </div>`;
   applyTheme("warm");
