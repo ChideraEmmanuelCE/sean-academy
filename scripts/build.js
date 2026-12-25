@@ -6,9 +6,9 @@ const required=[
   "api/health.js","api/auth/[action].js",
   "api/teacher/register.js","api/teacher/data.js","api/teacher/actions.js","api/tutor-application.js",
   "api/student/data.js","api/student/actions.js",
-  "api/operations/data.js","api/operations/actions.js",
+  "api/operations/data.js","api/operations/actions.js","api/operations/wallet.js",
   "api/paystack/initialize.js","api/paystack/verify.js",
-  "supabase/migrations/20261225_school_learning_workflows.sql"
+  "supabase/migrations/20261225_school_learning_workflows.sql","supabase/migrations/20261225_teacher_wallet_demo.sql"
 ];
 const missing=required.filter(file=>!fs.existsSync(path.resolve(process.cwd(),file)));
 if(missing.length){console.error("Sean Online School build failed. Missing files:",missing.join(", "));process.exit(1);}
