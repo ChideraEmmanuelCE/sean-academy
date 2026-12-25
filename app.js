@@ -157,11 +157,7 @@ function characterIllustration(kind="learner"){
 }
 
 const SCHOOL_THEMES={
-  sunshine:{navy:"#173B63",yellow:"#FFD84D"},ocean:{navy:"#155E9A",yellow:"#79D7F2"},
-  forest:{navy:"#236247",yellow:"#A8E6A3"},grape:{navy:"#6844A5",yellow:"#D9C6FF"},
-  coral:{navy:"#B84F43",yellow:"#FFC2A8"},pink:{navy:"#A63D78",yellow:"#FFC1DE"},
-  mango:{navy:"#A85B17",yellow:"#FFD08A"},teal:{navy:"#0B6B68",yellow:"#9BE7DC"},
-  berry:{navy:"#843A57",yellow:"#F2B6C8"},sky:{navy:"#2856A3",yellow:"#B8D8FF"}
+  warm:{navy:"#4B3028",yellow:"#F28E76"}
 };
 function applyTheme(name){
   const selected=SCHOOL_THEMES[name]?name:"sunshine",theme=SCHOOL_THEMES[selected];
@@ -174,21 +170,46 @@ function applyTheme(name){
     button.classList.toggle("active",active);button.setAttribute("aria-pressed",String(active));
   });
 }
-applyTheme(store.get("sean_school_theme","sunshine"));
+applyTheme("warm");
 
 function landing() {
   landingObserver?.disconnect();
   app.innerHTML = `
-  <div class="shell">
+  <div class="shell public-site">
     <header class="topbar"><div class="topbar-inner">
       <a class="brand" href="#"><span class="brand-mark">S</span><span>Sean Online School</span></a>
-      <nav class="nav-links" id="navLinks"><a href="#about">About</a><a href="#subjects">Subjects</a><a href="#how">How It Works</a><a href="#faq">Contact</a><div class="theme-menu" aria-label="Choose a colour theme"><strong>Select your theme</strong><div class="theme-swatches"><button type="button" class="theme-swatch" data-theme-choice="sunshine" aria-label="Sunshine yellow theme" title="Sunshine" style="--swatch:#FFD84D"></button><button type="button" class="theme-swatch" data-theme-choice="ocean" aria-label="Ocean blue theme" title="Ocean" style="--swatch:#79D7F2"></button><button type="button" class="theme-swatch" data-theme-choice="forest" aria-label="Forest green theme" title="Forest" style="--swatch:#A8E6A3"></button><button type="button" class="theme-swatch" data-theme-choice="grape" aria-label="Grape purple theme" title="Grape" style="--swatch:#D9C6FF"></button><button type="button" class="theme-swatch" data-theme-choice="coral" aria-label="Coral theme" title="Coral" style="--swatch:#FFC2A8"></button><button type="button" class="theme-swatch" data-theme-choice="pink" aria-label="Pink theme" title="Pink" style="--swatch:#FFC1DE"></button><button type="button" class="theme-swatch" data-theme-choice="mango" aria-label="Mango orange theme" title="Mango" style="--swatch:#FFD08A"></button><button type="button" class="theme-swatch" data-theme-choice="teal" aria-label="Teal theme" title="Teal" style="--swatch:#9BE7DC"></button><button type="button" class="theme-swatch" data-theme-choice="berry" aria-label="Berry theme" title="Berry" style="--swatch:#F2B6C8"></button><button type="button" class="theme-swatch" data-theme-choice="sky" aria-label="Sky blue theme" title="Sky" style="--swatch:#B8D8FF"></button></div></div><button class="btn btn-outline" data-action="login">Sign In</button><button class="btn btn-primary" data-action="register">Get Started</button></nav>
+      <nav class="nav-links" id="navLinks" aria-label="Main navigation">
+        <a href="#about">Our approach</a>
+        <a href="#subjects">Subjects</a>
+        <a href="#how">How it works</a>
+        <a href="#faq">FAQs</a>
+        <div class="nav-actions">
+          <button class="btn btn-outline" data-action="login">Sign in</button>
+          <button class="btn btn-primary" data-action="register">Get started</button>
+        </div>
+      </nav>
       <button class="menu-btn" data-action="menu" aria-label="Open navigation" aria-expanded="false"><span class="burger-icon"><i></i><i></i><i></i></span></button>
     </div></header>
-    <section class="hero"><div class="container hero-inner">
-      <div><h1>Discover the <span>joy of learning.</span></h1><p>Explore five core subjects through engaging lessons, interactive quizzes, and supportive teachers.</p><div class="enrollment-price"><span>Student enrollment · one time</span><strong>₦5,000</strong></div><div class="hero-actions"><button class="btn btn-primary" data-action="register">Get Started →</button><a class="btn btn-outline" href="#subjects">Explore courses</a></div></div>
-      <div class="hero-art"><div class="orbit"></div><div class="hero-card main"><div class="lesson-art">Δ × 8</div><h3 style="margin:14px 0 4px">Place Value Adventure</h3><small>Mathematics · Junior</small><div class="mini-progress"><span style="width:72%"></span></div></div><div class="hero-card tip"><strong>Today's takeaway</strong><p>Every digit has a place—and a purpose.</p></div></div>
-    </div></section>
+    <section class="hero" aria-labelledby="home-title">
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <div class="hero-kicker"><span class="kicker-dot"></span> A brighter way to learn</div>
+          <h1 id="home-title">Big ideas start with <span>curious minds.</span></h1>
+          <p>Give every child room to explore, ask questions and grow. Engaging lessons, thoughtful teachers and learning that makes sense.</p>
+          <div class="hero-actions">
+            <button class="btn btn-primary" data-action="register">Start learning <span aria-hidden="true">↗</span></button>
+            <a class="btn btn-outline" href="#subjects">Explore subjects</a>
+          </div>
+          <div class="hero-trust"><span class="trust-stars" aria-hidden="true">✳ ✳ ✳</span><span>Made for growing minds, ages 5–16</span></div>
+        </div>
+        <div class="hero-visual">
+          <img src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=1500&q=88" alt="Children learning together in a bright classroom" fetchpriority="high">
+          <div class="visual-caption"><span class="caption-mark">S</span><span><strong>Learn at your own pace</strong><small>Curiosity looks good on you.</small></span></div>
+          <span class="visual-spark spark-one" aria-hidden="true">✳</span>
+          <span class="visual-spark spark-two" aria-hidden="true">✦</span>
+        </div>
+      </div>
+    </section>
     <section class="section" id="about"><div class="container"><div class="section-head"><div class="eyebrow">Why Sean School</div><h2>Learning that grows with every child</h2><p>A supportive online and offline experience built for curious young minds.</p></div><div class="feature-grid">
       ${feature("video","YouTube video lessons","Teachers can add videos that play inside each lesson, with a direct YouTube link too.")}${feature("practice","Interactive practice","Immediate quiz feedback builds confidence and mastery.")}${feature("teacher","Teacher support","Ask questions and receive meaningful help from teachers.")}${feature("progress","Visible progress","Simple dashboards make growth easy to understand.")}${feature("tiers","Age-adaptive learning","Content is tailored for Junior, Intermediate, and Senior learners.")}${feature("offline","Offline ready","Teachers can keep learning records working without internet.")}</div></div></section>
     <section class="section alt" id="subjects"><div class="container"><div class="section-head"><div class="eyebrow">Our subjects</div><h2>Build strong foundations</h2></div><div class="subject-grid">
@@ -204,9 +225,9 @@ function landing() {
     <section class="section alt"><div class="container"><div class="tier-grid"><article class="tier-card junior"><div class="character-icon">${characterIllustration("junior")}</div><h3>Junior</h3><p>Ages 5–8 · Large interactions, guided phonics and foundational numeracy.</p></article><article class="tier-card intermediate"><div class="character-icon">${characterIllustration("intermediate")}</div><h3>Intermediate</h3><p>Ages 9–12 · Structured fractions, grammar and clear writing foundations.</p></article><article class="tier-card senior"><div class="character-icon">${characterIllustration("senior")}</div><h3>Senior</h3><p>Ages 13–16 · Mature academic content across algebra and literary evaluation.</p></article></div></div></section>
     <section class="section" id="faq"><div class="container"><div class="section-head"><div class="eyebrow">Questions</div><h2>Frequently asked</h2></div><div class="faq"><details class="faq-item"><summary>How much is registration?</summary><p>The student registration fee is ₦5,000 for one-time enrollment.</p></details><details class="faq-item"><summary>Can learning continue offline?</summary><p>Teachers can save attendance, lesson notes and classes offline. Eligible learning resources must also be cached explicitly.</p></details><details class="faq-item"><summary>Who can register?</summary><p>Students can create profiles and enroll in the learning programme.</p></details></div></div></section>
     <div class="container"><section class="cta"><h2>Ready to begin a brighter learning journey?</h2><p>Student enrollment is ₦5,000 one time.</p><button class="btn" data-action="register">Get Started</button></section></div>
-    <footer class="footer"><div class="container"><div class="footer-grid"><div><div class="brand" style="color:white"><span class="brand-mark" style="background:white;color:var(--navy)">S</span><span>Sean Online School</span></div><p>Hybrid learning for growing minds.</p></div><div><h4>Explore</h4><a href="#subjects">Subjects</a><a href="#how">How it works</a></div><div><h4>Account</h4><a href="#" data-action="login">Sign in</a><a href="#" data-action="register">Register</a></div><div><h4>Teacher</h4><a href="#" data-action="login">Teacher sign in</a></div></div><div class="copyright">© 2026 Sean Online School</div></div></footer>
+    <footer class="footer"><div class="container"><div class="footer-grid"><div><div class="brand footer-brand"><span class="brand-mark">S</span><span>Sean Online School</span></div><p>Hybrid learning for growing minds.</p></div><div><h4>Explore</h4><a href="#subjects">Subjects</a><a href="#how">How it works</a></div><div><h4>Account</h4><a href="#" data-action="login">Sign in</a><a href="#" data-action="register">Register</a></div><div><h4>Teacher</h4><a href="#" data-action="login">Teacher sign in</a></div></div><div class="copyright">© 2026 Sean Online School</div></div></footer>
   </div>`;
-  applyTheme(store.get("sean_school_theme","sunshine"));
+  applyTheme("warm");
   if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     landingObserver = new IntersectionObserver(entries => {
       entries.forEach(entry => {
@@ -1265,7 +1286,7 @@ document.addEventListener("click",e=>{
   const themeChoice=e.target.closest("[data-theme-choice]");
   if(themeChoice){applyTheme(themeChoice.dataset.themeChoice);toast("Theme updated");}
   const action=e.target.closest("[data-action]")?.dataset.action;
-  if(e.target.closest(".nav-links a")){
+  if(e.target.closest(".nav-links")){
     const nav=$("#navLinks");
     const menu=$(".menu-btn");
     nav?.classList.remove("open");
@@ -1343,7 +1364,7 @@ document.addEventListener("keydown",e=>{
 });
 
 if("serviceWorker" in navigator && location.protocol!=="file:"){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261225-cache-repair-1").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261225-sean-refresh-2").catch(()=>{}));
 }
 
 initializeApp();
