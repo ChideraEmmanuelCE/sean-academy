@@ -1,17 +1,17 @@
 const routes = {
-  "auth": "../server/routes/auth.js",
-  "health": "../server/routes/health.js",
-  "operations/actions": "../server/routes/operations-actions.js",
-  "operations/data": "../server/routes/operations-data.js",
-  "operations/wallet": "../server/routes/operations-wallet.js",
-  "paystack/initialize": "../server/routes/paystack-initialize.js",
-  "paystack/verify": "../server/routes/paystack-verify.js",
-  "student/actions": "../server/routes/student-actions.js",
-  "student/data": "../server/routes/student-data.js",
-  "teacher/actions": "../server/routes/teacher-actions.js",
-  "teacher/data": "../server/routes/teacher-data.js",
-  "teacher/register": "../server/routes/teacher-register.js",
-  "tutor-application": "../server/routes/tutor-application.js"
+  "auth": "./_routes/auth.js",
+  "health": "./_routes/health.js",
+  "operations/actions": "./_routes/operations-actions.js",
+  "operations/data": "./_routes/operations-data.js",
+  "operations/wallet": "./_routes/operations-wallet.js",
+  "paystack/initialize": "./_routes/paystack-initialize.js",
+  "paystack/verify": "./_routes/paystack-verify.js",
+  "student/actions": "./_routes/student-actions.js",
+  "student/data": "./_routes/student-data.js",
+  "teacher/actions": "./_routes/teacher-actions.js",
+  "teacher/data": "./_routes/teacher-data.js",
+  "teacher/register": "./_routes/teacher-register.js",
+  "tutor-application": "./_routes/tutor-application.js"
 };
 module.exports = async function(req, res) {
   const pathname = String(req.url || "").split("?")[0].replace(/^\/api\//, "").replace(/\/$/, "");
