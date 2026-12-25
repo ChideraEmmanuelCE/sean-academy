@@ -26,13 +26,12 @@ module.exports=async function(req,res){
     const taskIds=classTaskRows.map(x=>x.id);
     const gradeRows=submissionRows.length?await c.select("grades","submission_id="+inList(submissionRows.map(x=>x.id))+"&select=*"):[];
     const replyRows=questions.length?await c.select("teacher_replies","question_id="+inList(questions.map(x=>x.id))+"&select=*&order=created_at.asc"):[];
-    const teacherProfiles=teacherProfiles;
     const profileMap=Object.fromEntries(teacherProfiles.map(x=>[x.id,x]));
     const subjectMap=Object.fromEntries(subjectRows.map(x=>[x.id,{...x,subject_name:x.name}]));
     const classMap=Object.fromEntries(classRows.map(x=>[x.id,x]));
     const teacherAssignments=links.map(x=>({ ...x,teacher:x.teacher_id?profileMap[x.teacher_id]||null:null,subject:subjectMap[x.subject_id]||null,assignment_status:x.assignment_status||"pending_assignment"}));
     const classes=classRows.map(x=>({...x,subject:subjectMap[x.subject_id]||null,teacher:profileMap[x.teacher_id]||null}));
-    const lessonList=lessons.map(x=>({...x,subject:subjectMap[x.subject_id]||null,class:classMap[x.class_id]||null,topic:x.topic||"",takeaways:x.takeaways||[],quiz:x.quiz||{question:"",options:[]}}));
+    const lessonList=lessons.map(x=>({...x,subject:subjectMap[x.subject_id]||null,class:classMap[x.class_id]||null,topic:x.topic||"",takeaways:x.takeaways||[],quiz:(()=>{const q={...(x.quiz||{question:"",options:[]})};delete q.answer;return q;})()}));
     const submissionsByTask=Object.fromEntries(submissionRows.map(x=>[x.assignment_id,x]));
     const gradesBySubmission=Object.fromEntries(gradeRows.map(x=>[x.submission_id,x]));
     const assignments=classTaskRows.map(x=>{const submission=submissionsByTask[x.id]||null,grade=submission?gradesBySubmission[submission.id]||null:null;return{...x,subject:subjectMap[x.subject_id]||null,status:grade?"Graded":submission?"Submitted":"Pending",submission,grade};});
