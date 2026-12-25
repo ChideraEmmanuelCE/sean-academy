@@ -1,4 +1,4 @@
-const CACHE = "sean-school-v4";
+const CACHE = "sean-school-v5";
 const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.json", "./assets/sean-school-logo.svg"];
 
 self.addEventListener("install", event => {
