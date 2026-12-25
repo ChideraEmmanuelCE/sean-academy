@@ -1555,3 +1555,13 @@ input,select,textarea{color:var(--ink)}
  .tutor-page-footer{width:calc(100% - 28px);flex-direction:column}
 }
 @media(max-width:360px){.tutor-choice-grid{grid-template-columns:1fr}.tutor-form-card{padding:19px 13px}}
+
+.tutor-applications-admin{margin-bottom:20px}
+.tutor-applications-admin .panel-head{padding:18px 18px 0}
+.tutor-applications-admin .panel-head h3{margin:0;color:#4B3028}
+.tutor-application-details{min-width:118px}
+.tutor-application-details summary{color:#8A5948;font-size:12px;font-weight:850;cursor:pointer}
+.tutor-application-details>div{min-width:230px;max-width:360px;padding:10px 0;white-space:normal}
+.tutor-application-details p{margin:8px 0;color:#70574C;font-size:12px;line-height:1.6}
+.tutor-application-details a{color:#A65E4B;text-decoration:underline;overflow-wrap:anywhere}
+.tutor-applications-admin .table{min-width:850px}
