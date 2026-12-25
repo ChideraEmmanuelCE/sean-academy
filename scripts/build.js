@@ -12,7 +12,7 @@ const required=[
 ];
 const missing=required.filter(file=>!fs.existsSync(path.resolve(process.cwd(),file)));
 if(missing.length){console.error("Sean Online School build failed. Missing files:",missing.join(", "));process.exit(1);}
-const jsFiles=[];
+const jsFiles=[path.resolve(process.cwd(),"app.js"),path.resolve(process.cwd(),"sw.js")];
 function walk(dir){for(const item of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,item.name);if(item.isDirectory()){if(item.name!=="node_modules")walk(full);}else if(item.name.endsWith(".js"))jsFiles.push(full);}}
 walk(path.resolve(process.cwd(),"api"));
 walk(path.resolve(process.cwd(),"scripts"));
