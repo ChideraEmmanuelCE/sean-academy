@@ -1,8 +1,15 @@
 :root {
-  --navy:#173B63;
-  --yellow:#FFD84D;
-  --white:#FFFFFF;
-  --black:#000000;
+  --navy:#4B3028;
+  --yellow:#F28E76;
+  --white:#FFF8F1;
+  --black:#35231D;
+  --cream:#FFF8F1;
+  --muted:#80685D;
+  --line:#E9D9CE;
+  --surface:#FFF0E7;
+  --teal:#8CCFC1;
+  --lilac:#C6B7E8;
+  --peach:#FFC7A8;
   --ease:cubic-bezier(.2,.75,.25,1);
 }
 
