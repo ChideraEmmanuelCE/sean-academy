@@ -11,7 +11,7 @@ module.exports=async function(req,res){
     ]);
     const teacherIds=tps.map(x=>x.user_id), studentIds=[...new Set(assignments.map(x=>x.student_id))];
     const [profiles,capacityRows,studentProfiles]=await Promise.all([
-      teacherIds.length?c.select("profiles","id="+inList([...new Set([...teacherIds,...assignments.map(x=>x.teacher_id).filter(Boolean)])])+"&select=id,full_name,email"):[],
+      teacherIds.length?c.select("profiles","id="+inList([...new Set([...teacherIds,...assignments.map(x=>x.teacher_id).filter(Boolean),...studentIds])])+"&select=id,full_name,email"):[],
       teacherIds.length?c.select("teacher_subject_capacity","teacher_id="+inList(teacherIds)+"&select=*"):[],
       studentIds.length?c.select("student_profiles","user_id="+inList(studentIds)+"&select=*"):[]
     ]);
