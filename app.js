@@ -229,9 +229,6 @@ function landing() {
     <section class="section alt" id="subjects"><div class="container"><div class="section-head"><div class="eyebrow">Our subjects</div><h2>Build strong foundations</h2></div><div class="subject-grid">
       <article class="subject-card math"><div class="character-icon">${characterIllustration("mathematics")}</div><h3>Mathematics</h3><p>From number sense to algebra, geometry and quantitative reasoning.</p><button type="button" class="text-button subject-quiz-trigger" data-quiz-subject="Mathematics">Explore maths</button></article>
       <article class="subject-card english"><div class="character-icon">${characterIllustration("reading")}</div><h3>English Language</h3><p>Grammar, reading, vocabulary and confident composition skills.</p><button type="button" class="text-button subject-quiz-trigger" data-quiz-subject="English Language">Explore English</button></article>
-      <article class="subject-card"><div class="character-icon">${characterIllustration("video")}</div><h3>Basic Science</h3><p>Discover living things, matter, energy and the world around us through practical science.</p><button type="button" class="text-button subject-quiz-trigger" data-quiz-subject="Basic Science">Explore science</button></article>
-      <article class="subject-card"><div class="character-icon">${characterIllustration("progress")}</div><h3>Computer Studies</h3><p>Build digital confidence with computer fundamentals, safe technology use and problem-solving.</p><button type="button" class="text-button subject-quiz-trigger" data-quiz-subject="Computer Studies">Explore computing</button></article>
-      <article class="subject-card"><div class="character-icon">${characterIllustration("teacher")}</div><h3>Social Studies</h3><p>Understand communities, culture, citizenship and how people live and work together.</p><button type="button" class="text-button subject-quiz-trigger" data-quiz-subject="Social Studies">Explore social studies</button></article>
       <article class="subject-card"><div class="character-icon">${characterIllustration("tiers")}</div><h3>Three learning tiers</h3><p>Purpose-built experiences for ages 5–8, 9–12 and 13–16.</p><a href="#how" class="text-button">View age groups</a></article>
     </div></div></section>
     <section class="section" id="how"><div class="container"><div class="section-head"><div class="eyebrow">How learning works</div><h2>A simple path to progress</h2></div><div class="steps-grid">
@@ -283,7 +280,7 @@ function initAppMotion(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",initAppMotion,{once:true});else initAppMotion();
 
 
-const quizSubjects=["Mathematics","English Language","Basic Science","Computer Studies","Social Studies"];
+const quizSubjects=["Mathematics","English Language"];
 let activeSubjectQuiz=null;
 function quizQuestionSet(subject,age){
   const band=age<=4?0:age<=8?1:age<=12?2:3;
@@ -466,7 +463,7 @@ function auth(mode="register",loginRole="Student") {
 }
 
 function subjectChoiceField(legend,hint){
-  const subjects=["Mathematics","English Language","Basic Science","Computer Studies","Social Studies"];
+  const subjects=["Mathematics","English Language"];
   return `<fieldset class="field subject-choice"><legend>${legend}</legend><p class="subject-choice-help">${hint}</p>${subjects.map(subject=>`<label class="subject-option"><input type="checkbox" name="subjects" value="${subject}"><span>${subject}</span></label>`).join("")}</fieldset>`;
 }
 
@@ -1415,9 +1412,6 @@ function tutorApplication(){
             <fieldset class="tutor-choice-group"><legend>Which subjects can you teach? *</legend><p>Select every subject you are comfortable teaching.</p><div class="tutor-choice-grid">
               <label class="tutor-check"><input type="checkbox" name="subjects" value="Mathematics"><span>Mathematics</span></label>
               <label class="tutor-check"><input type="checkbox" name="subjects" value="English Language"><span>English Language</span></label>
-              <label class="tutor-check"><input type="checkbox" name="subjects" value="Basic Science"><span>Basic Science</span></label>
-              <label class="tutor-check"><input type="checkbox" name="subjects" value="Computer Studies"><span>Computer Studies</span></label>
-              <label class="tutor-check"><input type="checkbox" name="subjects" value="Social Studies"><span>Social Studies</span></label>
               <label class="tutor-check"><input type="checkbox" name="subjects" value="Creative Arts"><span>Creative Arts</span></label>
               <label class="tutor-check"><input type="checkbox" name="subjects" value="Yoruba"><span>Yoruba</span></label>
               <label class="tutor-check"><input type="checkbox" name="subjects" value="French"><span>French</span></label>
