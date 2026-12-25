@@ -6,12 +6,13 @@ module.exports=async function(req,res){
     const user=await c.requireUser(req,res,["Teacher"]); if(!user)return;
     const tp=await c.one("teacher_profiles","user_id=eq."+user.id+"&select=*");
     if(!tp)return c.fail(res,403,"Teacher profile not found.");
-    const [subjectRows,classes,links,notifications,walletTransactions]=await Promise.all([
+    const [subjectRows,classes,links,notifications,walletTransactions,walletSummary]=await Promise.all([
       c.select("teacher_subject_capacity","teacher_id=eq."+user.id+"&select=*"),
       c.select("classes","teacher_id=eq."+user.id+"&order=schedule_at.asc&select=*"),
       c.select("assignments","teacher_id=eq."+user.id+"&status=eq.active&select=*"),
       c.select("notifications","user_id=eq."+user.id+"&order=created_at.desc&limit=30&select=*"),
-      c.select("teacher_wallet_transactions","teacher_id=eq."+user.id+"&order=created_at.desc&limit=50&select=*")
+      c.select("teacher_wallet_transactions","teacher_id=eq."+user.id+"&order=created_at.desc&limit=50&select=*"),
+      c.one("teacher_wallets","teacher_id=eq."+user.id+"&select=*")
     ]);
     const classIds=classes.map(x=>x.id), studentIds=[...new Set(links.map(x=>x.student_id))];
     const [enrollments,students,subjects,taskRows,lessonRows,questionRows,attendanceRows,noteRows]=await Promise.all([
@@ -39,8 +40,7 @@ module.exports=async function(req,res){
     const questions=questionRows.map(x=>({...x,status:x.status||"open",student:studentShape(x.student_id),subject:subjectMap[x.subject_id]||null,teacher_replies:replies.filter(r=>r.question_id===x.id)}));
     const assignments=taskRows.map(x=>({...x,subject:subjectMap[x.subject_id]||null}));
     const profile=c.publicProfile(user.profile,{accountStatus:tp.status,availabilityStatus:tp.availability_status||"available",maximumStudentCapacity:Number(tp.student_capacity||30),bio:tp.bio||""});
-    const walletCredits=walletTransactions.filter(x=>x.entry_type==="credit").reduce((sum,x)=>sum+Number(x.amount_kobo||0),0);
-    const walletDebits=walletTransactions.filter(x=>x.entry_type==="debit").reduce((sum,x)=>sum+Number(x.amount_kobo||0),0);
-    return c.send(res,200,{profile,wallet:{earned_kobo:walletCredits,balance_kobo:walletCredits-walletDebits,paid_kobo:walletDebits,transactions:walletTransactions},subjects:teacherSubjects,teacher_subjects:teacherSubjects,classes:classes.map(x=>({...x,subject:subjectMap[x.subject_id]||null})),students:links.map(x=>({student_id:x.student_id,student:studentShape(x.student_id)})),classEnrollments,lessons,assignments,submissions,grades,questions,attendance:attendanceRows.map(x=>({...x,class_id:x.class_id,attendance_status:x.status})),lessonNotes:noteRows,notifications:notifications.map(x=>({...x,read_at:x.is_read?x.created_at:null}))});
+    const wallet=walletSummary||{balance_kobo:0,total_earned_kobo:0,total_paid_kobo:0};
+    return c.send(res,200,{profile,wallet:{earned_kobo:Number(wallet.total_earned_kobo||0),balance_kobo:Number(wallet.balance_kobo||0),paid_kobo:Number(wallet.total_paid_kobo||0),transactions:walletTransactions},subjects:teacherSubjects,teacher_subjects:teacherSubjects,classes:classes.map(x=>({...x,subject:subjectMap[x.subject_id]||null})),students:links.map(x=>({student_id:x.student_id,student:studentShape(x.student_id)})),classEnrollments,lessons,assignments,submissions,grades,questions,attendance:attendanceRows.map(x=>({...x,class_id:x.class_id,attendance_status:x.status})),lessonNotes:noteRows,notifications:notifications.map(x=>({...x,read_at:x.is_read?x.created_at:null}))});
   } catch(e) { return c.fail(res,e.status||500,e.message||"Could not load teacher data."); }
 };
