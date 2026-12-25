@@ -1,4 +1,4 @@
-const c=require("./_lib/core");
+const c=require("../_lib/core");
 module.exports=async function(req,res){
   try{
     if(!c.method(req,"GET"))return;
