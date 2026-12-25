@@ -1386,3 +1386,15 @@ input,select,textarea{color:var(--ink)}
 @media(prefers-reduced-motion:reduce){
  .portal-access-card,.back-home,.btn{transition:none!important}
 }
+
+
+/* Shared Sean School identity: the email-supplied neon graduation emblem. */
+.brand-mark,.public-site .brand-mark,.auth-side .brand-mark,.public-site .footer .brand-mark{display:grid;place-items:center;overflow:hidden;background:#242326!important;border:0!important;border-radius:14px!important;box-shadow:0 0 0 1px rgba(255,111,56,.2),0 5px 15px rgba(36,35,38,.14)!important;padding:0!important;color:transparent!important}
+.brand-mark .school-logo{display:block;width:100%;height:100%;object-fit:cover;border-radius:inherit}
+.brand-mark{width:44px;height:44px;flex:0 0 44px}
+.public-site .brand-mark{width:46px;height:46px;flex-basis:46px}
+.auth-side .brand-mark{width:46px;height:46px;flex:0 0 46px}
+.portal-access-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.public-site .portal-access-card.portal-operations{border-top:4px solid #F3A66E}
+@media(max-width:1020px){.portal-access-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.public-site .portal-access-card:last-child{grid-column:auto}}
+@media(max-width:760px){.portal-access-grid{grid-template-columns:1fr!important}.public-site .portal-access-card:last-child{grid-column:auto}}

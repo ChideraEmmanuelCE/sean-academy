@@ -4,6 +4,13 @@
   "start_url": "./",
   "display": "standalone",
   "background_color": "#FFF8F1",
-  "theme_color": "#4B3028",
-  "icons": []
+  "theme_color": "#242326",
+  "icons": [
+    {
+      "src": "/assets/sean-school-logo.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
 }

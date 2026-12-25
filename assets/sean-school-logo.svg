@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Sean Online School logo">
+<defs>
+ <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7847"/><stop offset=".55" stop-color="#ff4b20"/><stop offset="1" stop-color="#ff9b54"/></linearGradient>
+ <filter id="glow" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="9" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="512" height="512" rx="74" fill="#242326"/>
+<g fill="none" stroke="url(#neon)" stroke-width="15" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
+ <path d="M72 150 256 78 440 150 256 226 72 150Z"/>
+ <path d="M116 169 116 211 Q256 302 396 211 L396 181"/>
+ <path d="M440 150 440 275"/>
+ <path d="M256 226 C164 226 106 291 106 374 C106 448 167 480 256 480 C345 480 406 448 406 374 C406 291 348 226 256 226Z"/>
+ <path d="M320 277 359 291 C385 301 382 319 351 337 L227 409 C197 427 202 447 232 447 H300 C330 447 346 434 346 414 C346 398 333 387 310 375 L244 341 C220 329 221 312 245 298"/>
+ <path d="M440 150 440 280"/>
+ <path d="M440 280 428 333"/>
+</g>
+<circle cx="256" cy="78" r="8" fill="#ff7544" filter="url(#glow)"/>
+<circle cx="440" cy="280" r="8" fill="#ff7544" filter="url(#glow)"/>
+</svg>

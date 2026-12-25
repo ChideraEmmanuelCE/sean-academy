@@ -177,7 +177,7 @@ function landing() {
   app.innerHTML = `
   <div class="shell public-site">
     <header class="topbar"><div class="topbar-inner">
-      <a class="brand" href="#"><span class="brand-mark">S</span><span>Sean Online School</span></a>
+      <a class="brand" href="#"><span class="brand-mark"><img class="school-logo" src="/assets/sean-school-logo.svg" alt="" /></span><span>Sean Online School</span></a>
       <nav class="nav-links" id="navLinks" aria-label="Main navigation">
         <a href="#about">Our approach</a>
         <a href="#subjects">Subjects</a>
@@ -223,6 +223,10 @@ function landing() {
             <span class="portal-index">03</span><div class="portal-access-copy"><h3>New student enrolment</h3><p>Create a student profile and complete the school registration process.</p></div>
             <button class="btn btn-outline" data-action="register">Create student account</button>
           </article>
+          <article class="portal-access-card portal-operations">
+            <span class="portal-index">04</span><div class="portal-access-copy"><h3>School operations</h3><p>Access teacher approvals, staff assignments and school administration.</p></div>
+            <button class="btn btn-outline" data-action="operations-login">Admin sign in</button>
+          </article>
         </div>
       </div>
     </section>
@@ -241,10 +245,10 @@ function landing() {
     <section class="section alt" id="tiers"><div class="container"><div class="tier-grid"><article class="tier-card junior"><div class="character-icon">${characterIllustration("junior")}</div><h3>Junior</h3><p>Ages 5–8 · Large interactions, guided phonics and foundational numeracy.</p></article><article class="tier-card intermediate"><div class="character-icon">${characterIllustration("intermediate")}</div><h3>Intermediate</h3><p>Ages 9–12 · Structured fractions, grammar and clear writing foundations.</p></article><article class="tier-card senior"><div class="character-icon">${characterIllustration("senior")}</div><h3>Senior</h3><p>Ages 13–16 · Mature academic content across algebra and literary evaluation.</p></article></div></div></section>
     <section class="section" id="faq"><div class="container"><div class="section-head"><div class="eyebrow">Questions</div><h2>Frequently asked</h2></div><div class="faq"><details class="faq-item"><summary>How much is registration?</summary><p>The student registration fee is ₦5,000 for one-time enrollment.</p></details><details class="faq-item"><summary>Can learning continue offline?</summary><p>Teachers can save attendance, lesson notes and classes offline. Eligible learning resources must also be cached explicitly.</p></details><details class="faq-item"><summary>Who can register?</summary><p>Students can create profiles and enroll in the learning programme.</p></details></div></div></section>
     <footer class="footer"><div class="container"><div class="footer-grid">
-      <div class="footer-about"><div class="brand footer-brand"><span class="brand-mark">S</span><span>Sean Online School</span></div><p>A thoughtful learning community helping children build strong foundations, develop confidence and make steady progress at every stage.</p><a class="footer-more" href="#about">Discover our approach</a><div class="footer-school-note"><strong>Learning with purpose.</strong><span>For students aged 5–16.</span></div></div>
+      <div class="footer-about"><div class="brand footer-brand"><span class="brand-mark"><img class="school-logo" src="/assets/sean-school-logo.svg" alt="" /></span><span>Sean Online School</span></div><p>A thoughtful learning community helping children build strong foundations, develop confidence and make steady progress at every stage.</p><a class="footer-more" href="#about">Discover our approach</a><div class="footer-school-note"><strong>Learning with purpose.</strong><span>For students aged 5–16.</span></div></div>
       <div><h4>About the school</h4><a href="#about">Who we are</a><a href="#about">Our story</a><a href="#about">Our approach</a><a href="#how">How learning works</a><a href="#faq">Frequently asked questions</a></div>
       <div><h4>Learning resources</h4><a href="#subjects">Subjects</a><a href="#tiers">Learning stages</a><a href="#how">The learning journey</a><a href="#faq">Registration information</a><a href="#faq">Student support</a></div>
-      <div><h4>School portals</h4><a href="#portals">Student portal</a><a href="#portals">Teacher portal</a><a href="#portals">New student enrolment</a><a href="#portals" data-action="student-login">Student sign in</a><a href="#portals" data-action="teacher-login">Teacher sign in</a></div>
+      <div><h4>School portals</h4><a href="#portals">Student portal</a><a href="#portals">Teacher portal</a><a href="#portals">New student enrolment</a><a href="#portals" data-action="student-login">Student sign in</a><a href="#portals" data-action="teacher-login">Teacher sign in</a><a href="#operations-login" data-action="operations-login">School operations sign in</a></div>
     </div><div class="footer-bottom"><span>© 2026 Sean Online School. All rights reserved.</span><div><a href="#faq">Privacy and account help</a><a href="#faq">Terms and policies</a><a href="#portals">Portal access</a></div></div></div></footer>
   </div>`;
   applyTheme("warm");
@@ -288,10 +292,10 @@ function feature(illustration,title,text){ return `<article class="feature-card"
 
 function auth(mode="register",loginRole="Student") {
   let role=loginRole;
-  const roleLabel=role==="Teacher"?"Teacher":"Student";
-  app.innerHTML = `<div class="auth-wrap"><aside class="auth-side"><a class="brand" href="#landing" data-action="landing"><span class="brand-mark">S</span><span>Sean Online School</span></a><div class="auth-side-copy"><div class="eyebrow">Sean Online School</div><h1>${role==="Teacher"&&mode==="login"?"Welcome back, teacher.":"Grow with confidence."}</h1><p>${role==="Teacher"&&mode==="login"?"Sign in to manage your classes, lessons and student progress.":"Join engaging classes, build strong foundations and receive support from caring teachers."}</p></div><small>Copyright 2026 Sean Online School</small></aside><main class="auth-panel"><div class="auth-card"><button class="back-home" type="button" data-action="landing"><span class="back-home-icon" aria-hidden="true"></span> Back to home</button><div class="auth-eyebrow">${mode==="login"?roleLabel+" portal":"Student enrollment"}</div><h2>${mode==="login"?(role==="Teacher"?"Teacher sign in":"Student sign in"):"Create your student profile"}</h2><p class="auth-intro">${mode==="login"?(role==="Teacher"?"Use your approved teacher account to continue.":"Sign in with the account used for paid enrollment."):"One-time enrollment: ₦5,000. Your account is activated only after Paystack verifies payment."}</p>
+  const roleLabel=role==="Teacher"?"Teacher":role==="Operations"?"Operations":"Student";
+  app.innerHTML = `<div class="auth-wrap"><aside class="auth-side"><a class="brand" href="#landing" data-action="landing"><span class="brand-mark"><img class="school-logo" src="/assets/sean-school-logo.svg" alt="" /></span><span>Sean Online School</span></a><div class="auth-side-copy"><div class="eyebrow">Sean Online School</div><h1>${role==="Teacher"&&mode==="login"?"Welcome back, teacher.":role==="Operations"&&mode==="login"?"Welcome to school operations.":"Grow with confidence."}</h1><p>${role==="Teacher"&&mode==="login"?"Sign in to manage your classes, lessons and student progress.":role==="Operations"&&mode==="login"?"Sign in with your authorised school operations account.":"Join engaging classes, build strong foundations and receive support from caring teachers."}</p></div><small>Copyright 2026 Sean Online School</small></aside><main class="auth-panel"><div class="auth-card"><button class="back-home" type="button" data-action="landing"><span class="back-home-icon" aria-hidden="true"></span> Back to home</button><div class="auth-eyebrow">${mode==="login"?roleLabel+" portal":"Student enrollment"}</div><h2>${mode==="login"?(role==="Teacher"?"Teacher sign in":role==="Operations"?"School operations sign in":"Student sign in"):"Create your student profile"}</h2><p class="auth-intro">${mode==="login"?(role==="Teacher"?"Use your approved teacher account to continue.":role==="Operations"?"Use your authorised operations account to manage the school.":"Sign in with the account used for paid enrollment."):"One-time enrollment: ₦5,000. Your account is activated only after Paystack verifies payment."}</p>
   ${mode==="register"?`<div class="role-tabs"><button type="button" class="role-tab active" data-role="Student">Student</button><button type="button" class="role-tab" data-role="Teacher">Teacher</button></div>`:""}
-  <form id="authForm"><div id="authFields"></div><button class="btn btn-primary auth-submit" type="submit">${mode==="login"?(role==="Teacher"?"Sign in to teacher portal":"Sign in to student portal"):"Continue to enrollment"}</button></form><p class="auth-switch">${mode==="login"?"Need a student account?":"Already have an account?"} <button class="text-button" data-action="${mode==="login"?"register":"student-login"}">${mode==="login"?"Create account":"Sign in"}</button></p></div></main></div>`;
+  <form id="authForm"><div id="authFields"></div><button class="btn btn-primary auth-submit" type="submit">${mode==="login"?(role==="Teacher"?"Sign in to teacher portal":"Sign in to student portal"):"Continue to enrollment"}</button></form><p class="auth-switch">${mode==="login"?(role==="Operations"?"Back to the school website?":"Need a student account?"):"Already have an account?"} <button class="text-button" data-action="${mode==="login"?(role==="Operations"?"landing":"register"):"student-login"}">${mode==="login"?(role==="Operations"?"Home":"Create account"):"Sign in"}</button></p></div></main></div>`;
   renderAuthFields(role,mode);
   document.querySelectorAll("[data-role]").forEach(tab=>tab.addEventListener("click",()=>{
     document.querySelectorAll("[data-role]").forEach(item=>item.classList.remove("active"));
@@ -309,9 +313,10 @@ function auth(mode="register",loginRole="Student") {
       button.textContent="Signing in…";
       try{
         const result=await apiRequest("/api/auth/login",{method:"POST",body:JSON.stringify({email,password:String(fd.get("password")||"")})});
-        if((role==="Teacher"&&result.role!=="Teacher")||(role==="Student"&&result.role==="Teacher")){
+        if(result.role!==role){
           await apiRequest("/api/auth/logout",{method:"POST"});
-          throw new Error(role==="Teacher"?"This account is not registered as a teacher. Use Student sign in instead.":"This is a teacher account. Use Teacher sign in instead.");
+          const message=role==="Teacher"?"This account is not registered as a teacher. Use Student sign in instead.":role==="Operations"?"This account does not have school operations access.":"This is not a student account. Use the correct sign-in page.";
+          throw new Error(message);
         }
         if(result.role==="Student"){
           const data=await loadStudentData();
@@ -405,7 +410,7 @@ function checkout(){
     app.innerHTML=`<main class="auth-panel"><div class="auth-card"><h2>Continue enrollment</h2><p>For your safety, restart registration to continue. Your password is never saved in the browser.</p><button class="btn btn-primary" data-action="register">Return to registration</button></div></main>`;
     return;
   }
-  app.innerHTML=`<div class="auth-wrap"><aside class="auth-side"><a class="brand" href="#landing" style="color:white"><span class="brand-mark" style="background:white;color:var(--navy)">S</span><span>Sean Online School</span></a><div><div class="eyebrow">Student enrollment</div><h1>Almost ready to learn.</h1><p>Your profile is ready. Continue to Paystack's secure hosted checkout to pay the one-time registration fee.</p></div></aside><main class="auth-panel"><div class="auth-card"><button class="text-button" data-action="register"><span aria-hidden="true">←</span> Back to registration</button><h2>Review enrollment</h2><div class="payment-summary"><div style="display:flex;justify-content:space-between"><span>One-time enrollment</span><strong>₦5,000</strong></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><small>Student</small><div><strong>${escapeHTML(s.name)}</strong></div><small>${escapeHTML(s.email)} · ${escapeHTML(s.tier)} learner</small><small>Subjects: ${escapeHTML(s.subjects.join(", "))}</small></div><div class="demo-box"><strong>Paystack test checkout</strong><br>Test mode only. Your student account remains locked until the server verifies the exact ₦5,000 NGN payment.</div><button class="btn btn-primary" id="payBtn" style="width:100%">Continue to secure payment</button></div></main></div>`;
+  app.innerHTML=`<div class="auth-wrap"><aside class="auth-side"><a class="brand" href="#landing" style="color:white"><span class="brand-mark"><img class="school-logo" src="/assets/sean-school-logo.svg" alt="" /></span><span>Sean Online School</span></a><div><div class="eyebrow">Student enrollment</div><h1>Almost ready to learn.</h1><p>Your profile is ready. Continue to Paystack's secure hosted checkout to pay the one-time registration fee.</p></div></aside><main class="auth-panel"><div class="auth-card"><button class="text-button" data-action="register"><span aria-hidden="true">←</span> Back to registration</button><h2>Review enrollment</h2><div class="payment-summary"><div style="display:flex;justify-content:space-between"><span>One-time enrollment</span><strong>₦5,000</strong></div><hr style="border:0;border-top:1px solid var(--line);margin:14px 0"><small>Student</small><div><strong>${escapeHTML(s.name)}</strong></div><small>${escapeHTML(s.email)} · ${escapeHTML(s.tier)} learner</small><small>Subjects: ${escapeHTML(s.subjects.join(", "))}</small></div><div class="demo-box"><strong>Paystack test checkout</strong><br>Test mode only. Your student account remains locked until the server verifies the exact ₦5,000 NGN payment.</div><button class="btn btn-primary" id="payBtn" style="width:100%">Continue to secure payment</button></div></main></div>`;
   $("#payBtn").onclick=async()=>{
     const button=$("#payBtn");
     button.disabled=true;
@@ -455,7 +460,7 @@ function appShell(role, page, content){
   const notifications=(role==="Teacher"?state.teacherData?.notifications:state.studentData?.notifications)||[];
   const unreadNotifications=notifications.filter(item=>!item.read_at).length;
   app.innerHTML=`<div class="app-layout">
-    <aside class="sidebar" id="sidebar"><a class="brand" href="#" data-app-page="${role==="Teacher"?"overview":role==="Operations"?"teachers":"dashboard"}"><span class="brand-mark">S</span><span>Sean School</span></a><nav class="side-nav">${nav.map(n=>`<button class="side-link ${page===n.id?"active":""}" data-app-page="${n.id}"><span>${icon(n.icon)}</span>${n.label}</button>`).join("")}</nav><div class="sidebar-foot"><button class="side-link" data-action="logout"><span>${icon("logout")}</span>Sign out</button></div></aside>
+    <aside class="sidebar" id="sidebar"><a class="brand" href="#" data-app-page="${role==="Teacher"?"overview":role==="Operations"?"teachers":"dashboard"}"><span class="brand-mark"><img class="school-logo" src="/assets/sean-school-logo.svg" alt="" /></span><span>Sean School</span></a><nav class="side-nav">${nav.map(n=>`<button class="side-link ${page===n.id?"active":""}" data-app-page="${n.id}"><span>${icon(n.icon)}</span>${n.label}</button>`).join("")}</nav><div class="sidebar-foot"><button class="side-link" data-action="logout"><span>${icon("logout")}</span>Sign out</button></div></aside>
     <div class="sidebar-backdrop" data-action="sidebar-close"></div>
     <main class="main"><header class="app-header"><div style="display:flex;align-items:center;gap:10px"><button class="mobile-menu" data-action="sidebar" aria-label="Open sidebar" aria-expanded="false"><span class="burger-icon"><i></i><i></i><i></i></span></button><h2>${pageTitle}</h2></div><div class="header-actions">${role==="Teacher"?`<button class="btn btn-outline" data-notifications>Notifications${unreadNotifications?` · ${unreadNotifications}`:""}</button><div class="mode-switch"><button class="mode-btn ${state.mode==="OFFLINE"?"active":""}" data-mode="OFFLINE">Offline</button><button class="mode-btn ${state.mode==="ONLINE"?"active":""}" data-mode="ONLINE">Online</button></div>`:role==="Operations"?`<span>${escapeHTML(state.user?.name||"Operations")}</span>`:`<button class="btn btn-outline" data-notifications>Notifications${unreadNotifications?` · ${unreadNotifications}`:""}</button><button class="avatar profile-avatar" type="button" data-app-page="profile" title="Open my profile">${escapeHTML((state.user?.name||"U").charAt(0))}</button>`}</div></header><div class="content">${content}</div></main>
   </div>`;
@@ -1274,6 +1279,7 @@ function handleRoute(){
   }
   if(hash==="#login") auth("login","Student");
   else if(hash==="#teacher-login") auth("login","Teacher");
+  else if(hash==="#operations-login") auth("login","Operations");
   else if(hash==="#register") auth("register");
   else if(hash==="#checkout") checkout();
   else if(state.user?.role==="Teacher") teacher("overview");
@@ -1321,6 +1327,7 @@ document.addEventListener("click",e=>{
   }
   if(action==="login"||action==="student-login"){location.hash="#login"}
   if(action==="teacher-login"){location.hash="#teacher-login"}
+  if(action==="operations-login"){location.hash="#operations-login"}
   if(action==="register"){
     if(location.hash==="#register") auth("register");
     else location.hash="#register";

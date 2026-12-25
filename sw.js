@@ -1,5 +1,5 @@
-const CACHE = "sean-school-v3";
-const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.json"];
+const CACHE = "sean-school-v4";
+const SHELL = ["./", "./index.html", "./styles.css", "./app.js", "./manifest.json", "./assets/sean-school-logo.svg"];
 
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(SHELL)));
