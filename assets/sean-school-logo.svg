@@ -1,10 +1,27 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1178 1472" role="img" aria-label="Sean Online School orange S emblem with graduation cap">
-<defs><linearGradient id="neon" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff7847"/><stop offset=".52" stop-color="#ff4b20"/><stop offset="1" stop-color="#ff9b54"/></linearGradient><filter id="glow" x="-35%" y="-25%" width="170%" height="160%"><feGaussianBlur stdDeviation="13" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<defs>
+  <linearGradient id="neon" x1="0" y1="0" x2="1" y2="1">
+    <stop offset="0" stop-color="#ff7847"/><stop offset=".52" stop-color="#ff4b20"/><stop offset="1" stop-color="#ff9b54"/>
+  </linearGradient>
+  <filter id="glow" x="-35%" y="-25%" width="170%" height="160%">
+    <feGaussianBlur stdDeviation="13" result="blur"/>
+    <feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</defs>
 <g fill="none" stroke="url(#neon)" stroke-width="19" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)">
-<path d="M574 510 C790 510 960 674 960 875 C960 1082 789 1196 574 1196 C359 1196 184 1082 184 875 C184 674 358 510 574 510Z"/>
-<path d="M236 223 L690 145 L1087 394 L626 468 Z"/>
-<path d="M402 324 L376 468 C485 552 753 615 876 551 L907 419"/>
-<path d="M1087 394 L1042 694 M1042 694 L1025 746 M660 307 L922 405"/>
-<path d="M570 572 L570 714 C570 764 590 793 632 824 L677 858 C708 883 707 918 707 958 L707 1048 C707 1082 684 1097 641 1097 L458 1097 L458 955"/>
-<path d="M688 574 L688 671 C688 724 666 749 626 779 L501 873 C467 899 456 922 456 959"/>
-</g><g fill="#ff6b35" filter="url(#glow)"><circle cx="660" cy="307" r="12"/><circle cx="1042" cy="694" r="12"/></g></svg>
+  <circle cx="574" cy="875" r="340"/>
+  <path d="M236 223 L690 145 L1087 394 L626 468 Z"/>
+  <path d="M402 324 L376 468 C485 552 753 615 876 551 L907 419"/>
+  <path d="M1087 394 L1042 694 M1042 694 L1025 746 M660 307 L922 405"/>
+</g>
+<path d="M735 650
+         C674 590 576 566 493 591
+         C401 619 365 700 413 764
+         C445 807 507 828 585 854
+         L655 878
+         C750 911 789 974 756 1042
+         C718 1120 603 1154 496 1123
+         C451 1110 414 1088 382 1058"
+      fill="none" stroke="url(#neon)" stroke-width="58" stroke-linecap="round" stroke-linejoin="round" filter="url(#glow)"/>
+<g fill="#ff6b35" filter="url(#glow)"><circle cx="660" cy="307" r="12"/><circle cx="1042" cy="694" r="12"/></g>
+</svg>
