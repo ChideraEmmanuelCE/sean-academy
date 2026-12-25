@@ -3,9 +3,10 @@ const path=require("node:path");
 const {execFileSync}=require("node:child_process");
 const required=[
   "index.html","app.js","styles.css","api/_lib/core.js","api/[...route].js",
-  "api/auth/[action].js","api/teacher/register.js","api/teacher/data.js","api/teacher/actions.js","api/tutor-application.js",
-  "api/student/data.js","api/student/actions.js","api/operations/data.js","api/operations/actions.js","api/operations/wallet.js",
-  "api/paystack/initialize.js","api/paystack/verify.js",
+  "server/routes/auth.js","server/routes/teacher-register.js","server/routes/teacher-data.js","server/routes/teacher-actions.js",
+  "server/routes/tutor-application.js","server/routes/student-data.js","server/routes/student-actions.js",
+  "server/routes/operations-data.js","server/routes/operations-actions.js","server/routes/operations-wallet.js",
+  "server/routes/paystack-initialize.js","server/routes/paystack-verify.js",
   "supabase/migrations/20261225_school_learning_workflows.sql","supabase/migrations/20261225_teacher_wallet_demo.sql"
 ];
 const missing=required.filter(file=>!fs.existsSync(path.resolve(process.cwd(),file)));
@@ -13,6 +14,7 @@ if(missing.length){console.error("Sean Online School build failed. Missing files
 const jsFiles=[path.resolve(process.cwd(),"app.js"),path.resolve(process.cwd(),"sw.js")];
 function walk(dir){for(const item of fs.readdirSync(dir,{withFileTypes:true})){const full=path.join(dir,item.name);if(item.isDirectory()){if(item.name!=="node_modules")walk(full);}else if(item.name.endsWith(".js"))jsFiles.push(full);}}
 walk(path.resolve(process.cwd(),"api"));
+walk(path.resolve(process.cwd(),"server"));
 walk(path.resolve(process.cwd(),"scripts"));
 for(const file of jsFiles)execFileSync(process.execPath,["--check",file],{stdio:"inherit"});
 const frontend=fs.readFileSync("app.js","utf8");
