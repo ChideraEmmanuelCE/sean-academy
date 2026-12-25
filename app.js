@@ -478,8 +478,13 @@ function student(page="dashboard"){
     const progressRows=(data.subjects||[]).map(enrollment=>{
       const name=enrollment.subject?.subject_name||"Subject";
       const subjectLessons=(data.lessons||[]).filter(item=>item.subject?.subject_name===name);
-      const progress=subjectLessons.length?Math.round(subjectLessons.filter(item=>completedLessons.has(item.id)).length/subjectLessons.length*100):0;
-      return `<div class="subject-row"><div class="subject-label"><span>${escapeHTML(name)}</span><span>${subjectLessons.length?`${progress}%`:"Not started"}</span></div><div class="bar" role="progressbar" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100"><span style="width:${progress}%"></span></div></div>`;
+      const completed=subjectLessons.filter(item=>completedLessons.has(item.id)).length;
+      const progress=subjectLessons.length?Math.round(completed/subjectLessons.length*100):0;
+      return `<article class="subject-progress-item">
+        <div class="subject-progress-top"><strong>${escapeHTML(name)}</strong><span class="subject-progress-value">${subjectLessons.length?`${progress}%`:"Not started"}</span></div>
+        <div class="subject-progress-meta">${subjectLessons.length?`${completed} of ${subjectLessons.length} lessons completed`:"Lessons will appear when your teacher publishes them"}</div>
+        <div class="subject-progress-track" role="progressbar" aria-label="${escapeHTML(name)} progress" aria-valuenow="${progress}" aria-valuemin="0" aria-valuemax="100"><span style="width:${progress}%"></span></div>
+      </article>`;
     }).join("");
     const classMarkup=upcoming.map(item=>{
       const when=new Date(item.schedule_at);
@@ -487,10 +492,25 @@ function student(page="dashboard"){
     }).join("")||`<div class="empty-assignments"><strong>No upcoming classes yet.</strong><p>Your assigned teacher's published classes will appear here.</p></div>`;
     const assignmentMarkup=activeAssignments.map(item=>`<article class="assignment-card"><div class="assignment-mark">${characterIllustration(item.subject?.subject_name==="Mathematics"?"mathematics":"reading")}</div><div class="assignment-detail"><span class="class-subject">${escapeHTML(item.subject?.subject_name||"")}</span><h4>${escapeHTML(item.title)}</h4><p>${escapeHTML(item.instructions||"Review the assignment instructions.")}</p><div class="assignment-meta"><span class="due-label">Due ${escapeHTML(formatDate(item.due_at))}</span><span class="status ${item.status.toLowerCase()}">${item.status}</span></div></div><button class="assignment-open" data-open-assignment="${item.id}" aria-label="Open ${escapeHTML(item.title)}">→</button></article>`).join("")||`<div class="empty-assignments"><strong>All caught up.</strong><p>No pending assignments right now.</p></div>`;
     const continueLessons=(data.lessons||[]).filter(item=>!completedLessons.has(item.id)).slice(0,3);
-    const assignmentStatus=(data.teacherAssignments||[]).map(item=>`<div class="subject-row"><div class="subject-label"><span>${escapeHTML(item.subject?.subject_name||"Subject")}</span><span>${item.teacher?.full_name?`Teacher: ${escapeHTML(item.teacher.full_name)}`:"Teacher assignment pending"}</span></div></div>`).join("");
+    const assignmentStatus=(data.teacherAssignments||[]).map(item=>{
+      const assigned=Boolean(item.teacher?.full_name);
+      return `<div class="teacher-match-row">
+        <div class="teacher-match-copy"><strong>${escapeHTML(item.subject?.subject_name||"Subject")}</strong><span>${assigned?escapeHTML(item.teacher.full_name):"We’re finding your teacher"}</span></div>
+        <span class="teacher-match-status ${assigned?"is-assigned":"is-pending"}">${assigned?"Assigned":"Pending"}</span>
+      </div>`;
+    }).join("");
     content=`<div class="welcome"><div><small style="color:var(--muted)">${escapeHTML(new Date().toLocaleDateString("en-NG",{weekday:"long",day:"numeric",month:"long"}).toUpperCase())}</small><h1>Welcome back, ${firstName}.</h1><p>Your learning and class updates, all in one place.</p></div><button class="btn btn-primary" data-student-page="curriculum">Continue learning →</button></div>
       <div class="stat-grid"><div class="stat-card"><div class="stat-label">Learning tier</div><div class="stat-value">${escapeHTML(u.tier||"")}</div><div class="stat-foot">Personal learning programme</div></div><div class="stat-card"><div class="stat-label">Lessons completed</div><div class="stat-value">${completedLessons.size}</div><div class="stat-foot">Across your published lessons</div></div><div class="stat-card"><div class="stat-label">Average score</div><div class="stat-value">${averageGrade===null?"—":`${averageGrade}%`}</div><div class="stat-foot">${grades.length?"From published grades":"No grades published yet"}</div></div><div class="stat-card"><div class="stat-label">Open assignments</div><div class="stat-value">${studentAssignments.filter(item=>item.status!=="Graded").length}</div><div class="stat-foot">Including submitted work awaiting review</div></div></div>
-      <div class="dashboard-grid"><section class="panel"><div class="panel-head"><h3>Continue learning</h3><button class="text-button" data-student-page="curriculum">View all</button></div>${continueLessons.length?continueLessons.map(lessonRow).join(""):`<div class="empty-assignments"><strong>No lessons available yet.</strong><p>Lessons appear here when an assigned teacher publishes them.</p></div>`}</section><aside class="panel progress-panel"><div class="panel-head"><h3>Subject progress</h3></div>${progressRows||`<p>No subjects are active on this profile.</p>`}<hr><div class="panel-head"><h3>My teachers</h3></div>${assignmentStatus||`<p>Teacher assignment updates will appear here.</p>`}</aside></div>
+      <div class="dashboard-grid"><section class="panel"><div class="panel-head"><h3>Continue learning</h3><button class="text-button" data-student-page="curriculum">View all</button></div>${continueLessons.length?continueLessons.map(lessonRow).join(""):`<div class="empty-assignments"><strong>No lessons available yet.</strong><p>Lessons appear here when an assigned teacher publishes them.</p></div>`}</section><aside class="panel progress-panel">
+        <div class="progress-panel-section">
+          <div class="panel-head"><div><h3>Subject progress</h3><p class="progress-panel-caption">Your learning at a glance</p></div></div>
+          <div class="subject-progress-list">${progressRows||`<p class="progress-panel-empty">No subjects are active on this profile.</p>`}</div>
+        </div>
+        <div class="teacher-match-section">
+          <div class="panel-head"><h3>My teachers</h3></div>
+          <div class="teacher-match-list">${assignmentStatus||`<p class="progress-panel-empty">Teacher assignment updates will appear here.</p>`}</div>
+        </div>
+      </aside></div>
       <div class="dashboard-grid student-work-grid"><section class="panel upcoming-panel"><div class="panel-head"><div><small class="panel-kicker">YOUR SCHEDULE</small><h3>Upcoming classes</h3></div></div>${classMarkup}</section><section class="panel assignments-panel"><div class="panel-head"><div><small class="panel-kicker">KEEP MOVING FORWARD</small><h3>Assignments</h3></div><button class="text-button" data-student-page="assignments">See all</button></div>${assignmentMarkup}</section></div>`;
   } else if(page==="curriculum"){
     const filtered=data.lessons||[];
