@@ -160,7 +160,7 @@ const SCHOOL_THEMES={
   warm:{navy:"#4B3028",yellow:"#F28E76"}
 };
 function applyTheme(name){
-  const selected=SCHOOL_THEMES[name]?name:"sunshine",theme=SCHOOL_THEMES[selected];
+  const selected=SCHOOL_THEMES[name]?name:"warm",theme=SCHOOL_THEMES[selected];
   document.documentElement.dataset.theme=selected;
   document.documentElement.style.setProperty("--navy",theme.navy);
   document.documentElement.style.setProperty("--yellow",theme.yellow);
@@ -1364,7 +1364,7 @@ document.addEventListener("keydown",e=>{
 });
 
 if("serviceWorker" in navigator && location.protocol!=="file:"){
-  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261225-sean-refresh-2").catch(()=>{}));
+  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js?v=20261225-sean-refresh-3").catch(()=>{}));
 }
 
 initializeApp();
