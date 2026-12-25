@@ -14,7 +14,8 @@ function adminHeaders(extra={}){const {key}=env();return{apikey:key,Authorizatio
 async function authRequest(path,options={},publicAuth=false){const {url,key,publicKey}=env();const apiKey=publicAuth?publicKey:key;return request(url+"/auth/v1/"+path,{...options,headers:{apikey:apiKey,"Content-Type":"application/json",...(options.headers||{})}});}
 function restUrl(table,query=""){const {url}=env();return url+"/rest/v1/"+table+(query?(query.startsWith("?")?query:"?"+query):"?select=*");}
 async function select(table,query="select=*"){return request(restUrl(table,query),{headers:adminHeaders()})||[];}
-async function insert(table,rows,prefer="return=representation"){return request(restUrl(table),{method:"POST",headers:adminHeaders({Prefer:prefer}),body:JSON.stringify(rows)});}\nasync function rpc(name,args={}){const {url}=env();return request(url+"/rest/v1/rpc/"+name,{method:"POST",headers:adminHeaders(),body:JSON.stringify(args)});}
+async function insert(table,rows,prefer="return=representation"){return request(restUrl(table),{method:"POST",headers:adminHeaders({Prefer:prefer}),body:JSON.stringify(rows)});}
+async function rpc(name,args={}){const {url}=env();return request(url+"/rest/v1/rpc/"+name,{method:"POST",headers:adminHeaders(),body:JSON.stringify(args)});}
 async function upsert(table,rows,onConflict){const q=onConflict?"?on_conflict="+encodeURIComponent(onConflict):"";return request(restUrl(table,q),{method:"POST",headers:adminHeaders({Prefer:"resolution=merge-duplicates,return=representation"}),body:JSON.stringify(rows)});}
 async function update(table,query,values){return request(restUrl(table,query),{method:"PATCH",headers:adminHeaders({Prefer:"return=representation"}),body:JSON.stringify(values)});}
 async function remove(table,query){return request(restUrl(table,query),{method:"DELETE",headers:adminHeaders({Prefer:"return=representation"})});}
